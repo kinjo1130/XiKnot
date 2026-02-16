@@ -6,7 +6,7 @@ SERVICE_NAME="company-page"
 REPOSITORY="company-page"
 
 # Default values
-PROJECT_ID="${1:-niftyshift}"
+PROJECT_ID="${1:-nifty-shift}"
 REGION="${2:-asia-northeast1}"
 
 IMAGE_URL="${REGION}-docker.pkg.dev/${PROJECT_ID}/${REPOSITORY}/${SERVICE_NAME}"
@@ -32,7 +32,7 @@ gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
 
 # Build Docker image
 echo "Building Docker image..."
-docker build -t "${IMAGE_URL}:latest" .
+docker build --platform linux/amd64 -t "${IMAGE_URL}:latest" .
 
 # Push to Artifact Registry
 echo "Pushing image to Artifact Registry..."
