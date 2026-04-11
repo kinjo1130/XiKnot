@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { COMPANY } from '../data/company';
 ---
 
 <Layout title="お問い合わせ" description="株式会社XiKnotへのお問い合わせページです。">
@@ -129,7 +130,7 @@ import Layout from '../layouts/Layout.astro';
   <!-- Contact Info Section -->
   <section class="py-20 relative bg-bg-offwhite">
     <div class="max-w-7xl mx-auto px-6">
-      <div class="grid md:grid-cols-3 gap-8">
+      <div class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
         <div class="p-8 rounded-2xl bg-white border border-gray-200 text-center hover-card shadow-sm">
           <div class="w-14 h-14 mx-auto rounded-xl bg-gray-900 flex items-center justify-center mb-6">
             <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -139,9 +140,8 @@ import Layout from '../layouts/Layout.astro';
           </div>
           <h3 class="text-lg font-bold text-gray-900 mb-2">所在地</h3>
           <p class="text-gray-500 text-sm leading-relaxed">
-            〒100-0001<br />
-            東京都千代田区千代田1-1<br />
-            サンプルビル5F
+            〒{COMPANY.postalCode}<br />
+            {COMPANY.address}
           </p>
         </div>
 
@@ -153,24 +153,12 @@ import Layout from '../layouts/Layout.astro';
           </div>
           <h3 class="text-lg font-bold text-gray-900 mb-2">メール</h3>
           <p class="text-gray-500 text-sm">
-            <a href="mailto:info@sample.co.jp" class="hover:text-gray-900 transition-colors">
-              info@sample.co.jp
+            <a href={`mailto:${COMPANY.email}`} class="hover:text-gray-900 transition-colors">
+              {COMPANY.email}
             </a>
           </p>
         </div>
 
-        <div class="p-8 rounded-2xl bg-white border border-gray-200 text-center hover-card shadow-sm">
-          <div class="w-14 h-14 mx-auto rounded-xl bg-gray-500 flex items-center justify-center mb-6">
-            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h3 class="text-lg font-bold text-gray-900 mb-2">営業時間</h3>
-          <p class="text-gray-500 text-sm leading-relaxed">
-            平日 9:00 - 18:00<br />
-            土日祝日休業
-          </p>
-        </div>
       </div>
     </div>
   </section>

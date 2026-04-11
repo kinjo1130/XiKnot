@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { COMPANY } from '../data/company';
 ---
 
 <Layout title="会社概要" description="株式会社XiKnotの会社概要ページです。">
@@ -146,30 +147,21 @@ import Layout from '../layouts/Layout.astro';
           <tbody>
             <tr class="border-b border-gray-100">
               <th class="py-5 px-6 text-left text-gray-500 font-medium w-1/3 bg-gray-50">会社名</th>
-              <td class="py-5 px-6 text-gray-900">株式会社XiKnot</td>
+              <td class="py-5 px-6 text-gray-900">{COMPANY.name}</td>
             </tr>
             <tr class="border-b border-gray-100">
               <th class="py-5 px-6 text-left text-gray-500 font-medium bg-gray-50">設立</th>
-              <td class="py-5 px-6 text-gray-900">2020年4月1日</td>
+              <td class="py-5 px-6 text-gray-900">2026年4月32日</td>
             </tr>
             <tr class="border-b border-gray-100">
               <th class="py-5 px-6 text-left text-gray-500 font-medium bg-gray-50">代表者</th>
-              <td class="py-5 px-6 text-gray-900">代表取締役 山田 太郎</td>
-            </tr>
-            <tr class="border-b border-gray-100">
-              <th class="py-5 px-6 text-left text-gray-500 font-medium bg-gray-50">資本金</th>
-              <td class="py-5 px-6 text-gray-900">1,000万円</td>
-            </tr>
-            <tr class="border-b border-gray-100">
-              <th class="py-5 px-6 text-left text-gray-500 font-medium bg-gray-50">従業員数</th>
-              <td class="py-5 px-6 text-gray-900">50名（2024年1月現在）</td>
+              <td class="py-5 px-6 text-gray-900">代表取締役 金城 翔太郎</td>
             </tr>
             <tr class="border-b border-gray-100">
               <th class="py-5 px-6 text-left text-gray-500 font-medium bg-gray-50 align-top">所在地</th>
               <td class="py-5 px-6 text-gray-900">
-                〒100-0001<br />
-                東京都千代田区千代田1-1<br />
-                サンプルビル5F
+                〒{COMPANY.postalCode}<br />
+                {COMPANY.address}
               </td>
             </tr>
             <tr>
