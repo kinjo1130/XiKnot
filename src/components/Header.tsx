@@ -19,11 +19,11 @@ export default function Header() {
           <a href="/" className="flex items-center gap-3 group">
             <img
               src="/logo.svg"
-              alt="XiKnot"
+              alt="xiknot"
               className="h-10 w-auto group-hover:scale-105 transition-transform"
             />
             <span className="text-xl font-bold text-gray-900 hidden sm:block">
-              株式会社XiKnot
+              株式会社xiknot
             </span>
           </a>
 
