@@ -99,6 +99,15 @@ export default function Header() {
                   </a>
                 </li>
               ))}
+              <li className="mt-2">
+                <a
+                  href="/contact"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="btn-primary block text-center"
+                >
+                  お問い合わせ
+                </a>
+              </li>
             </ul>
           </nav>
         )}
