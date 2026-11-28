@@ -2,202 +2,305 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import NewsCard from '../components/NewsCard';
-import { SERVICES } from '../data/services';
+import Marquee3D from '../components/Marquee3D.astro';
+import { SERVICES, PROCESS_STEPS } from '../data/services';
 
 const news = await getCollection('news');
 const latestNews = news
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
   .slice(0, 3);
+
+const STRENGTHS = [
+  {
+    no: '01',
+    title: '自社プロダクトで鍛えた実装力',
+    body: '研究支援プラットフォーム PsyNaut を、企画・設計・開発・運用まで自分たちで回しています。お客様のプロダクトにも、同じ基準の設計とテストで向き合います。',
+  },
+  {
+    no: '02',
+    title: 'ざっくりから、最後まで',
+    body: 'まだ言葉になっていない相談から、概算見積もり、PoC、本開発、保守運用まで。フェーズごとに担当が変わらないので、背景を何度も説明し直す必要がありません。',
+  },
+  {
+    no: '03',
+    title: 'ビジネスと直結する開発',
+    body: '「何を作るか」の前に「何を良くしたいか」を共有します。事業の数字や現場の声と密に連携し、作る順番も一緒に決めます。',
+  },
+];
 ---
 
 <Layout title="ホーム">
-  <!-- Hero Section -->
-  <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20 bg-bg-offwhite">
-    <div class="max-w-7xl mx-auto px-6 text-center">
-      <!-- Badge -->
-      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white shadow-sm mb-8 text-sm border border-gray-200">
-        <span class="w-2 h-2 rounded-full bg-gray-900"></span>
-        <span class="text-gray-600">成果まで伴走するソフトウェアチーム</span>
-      </div>
+  <!-- Hero -->
+  <section class="relative overflow-hidden pt-28 pb-20 md:pt-36 md:pb-28 bg-bg-offwhite">
+    <div class="hero-grid absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+    <div class="relative max-w-7xl mx-auto px-6 grid lg:grid-cols-[1.1fr_1fr] gap-14 lg:gap-10 items-center">
+      <div>
+        <div class="reveal inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white shadow-sm mb-8 text-sm border border-gray-200">
+          <span class="relative flex w-2 h-2">
+            <span class="ping absolute inline-flex w-full h-full rounded-full bg-gray-900 opacity-40"></span>
+            <span class="relative inline-flex w-2 h-2 rounded-full bg-gray-900"></span>
+          </span>
+          <span class="text-gray-600">受託開発 × 自社プロダクト開発</span>
+        </div>
 
-      <!-- Main heading -->
-      <h1 class="text-5xl md:text-7xl lg:text-8xl font-bold mb-8 leading-tight">
-        <span class="block text-gray-900">難所を突破し、</span>
-        <span class="block text-gray-600">成果まで伴走する</span>
-      </h1>
+        <h1 class="reveal text-[2.5rem] sm:text-5xl lg:text-[3.5rem] xl:text-6xl font-bold leading-tight tracking-tight text-gray-900" style="--d: 80ms">
+          <span class="inline-block">ざっくりした</span><span class="inline-block">相談から、</span><br />
+          <span class="text-gray-500"><span class="inline-block">動くプロダクト</span><span class="inline-block">まで。</span></span>
+        </h1>
 
-      <!-- Subtitle -->
-      <p class="text-xl md:text-2xl text-gray-500 max-w-3xl mx-auto mb-12 leading-relaxed">
-        速く作り、長く使える形に育てる。<br class="hidden md:inline" />
-        専門性で現場の前進を支え、成果に責任を持って伴走します。
-      </p>
-
-      <!-- CTA buttons -->
-      <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
-        <a href="/contact" class="btn-primary text-lg px-8 py-4">
-          <span>お問い合わせ</span>
-        </a>
-        <a href="/about" class="btn-secondary text-lg px-8 py-4">
-          私たちについて
-        </a>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- Value Section -->
-  <section class="py-32 relative bg-white">
-    <div class="max-w-7xl mx-auto px-6">
-      <div class="text-center mb-20">
-        <span class="text-gray-500 text-sm font-medium tracking-wider uppercase">Our Value</span>
-        <h2 class="text-4xl md:text-5xl font-bold mt-4 text-gray-900">私たちの強み</h2>
-        <p class="text-gray-500 mt-4 max-w-2xl mx-auto">
-          「作って終わり」ではなく、改善が回り続ける現場を一緒につくります
+        <p class="reveal mt-8 text-lg md:text-xl text-gray-600 leading-relaxed max-w-xl" style="--d: 160ms">
+          自社プロダクトを作り、運用し続けているチームが、あなたの事業のソフトウェアをつくります。見積もり・PoCから、リリース後の保守運用まで一緒に。
         </p>
-      </div>
 
-      <div class="grid md:grid-cols-3 gap-8">
-        <!-- Value 1 -->
-        <div class="group p-8 rounded-2xl bg-white border border-gray-200 hover-card shadow-sm">
-          <div class="w-14 h-14 rounded-xl bg-gray-900 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-          </div>
-          <h3 class="text-xl font-bold text-gray-900 mb-3">成果にコミット</h3>
-          <p class="text-gray-500 leading-relaxed">
-            作ることがゴールではありません。お客様のビジネス成果に責任を持ち、価値が出るまで伴走します。
-          </p>
-        </div>
-
-        <!-- Value 2 -->
-        <div class="group p-8 rounded-2xl bg-white border border-gray-200 hover-card shadow-sm">
-          <div class="w-14 h-14 rounded-xl bg-gray-700 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z" />
-            </svg>
-          </div>
-          <h3 class="text-xl font-bold text-gray-900 mb-3">難所を引き受ける</h3>
-          <p class="text-gray-500 leading-relaxed">
-            民主化されない専門領域を尖らせ、技術的な難所を突破。複雑な問題を解決に導きます。
-          </p>
-        </div>
-
-        <!-- Value 3 -->
-        <div class="group p-8 rounded-2xl bg-white border border-gray-200 hover-card shadow-sm">
-          <div class="w-14 h-14 rounded-xl bg-gray-500 flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300">
-            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h3 class="text-xl font-bold text-gray-900 mb-3">最短で価値を出す</h3>
-          <p class="text-gray-500 leading-relaxed">
-            短いサイクルで検証し前に進める。早く作って早く学ぶことで、無駄なく価値を積み上げます。
-          </p>
+        <div class="reveal mt-10 flex flex-col sm:flex-row gap-4" style="--d: 240ms">
+          <a href="/contact" class="btn-primary btn-arrow text-base px-8 py-4 inline-flex items-center justify-center gap-2">
+            <span>まずは相談してみる</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </a>
+          <a href="#process" class="btn-secondary text-base px-8 py-4 inline-flex items-center justify-center">
+            進め方を見る
+          </a>
         </div>
       </div>
-    </div>
-  </section>
 
-  <!-- Services Section -->
-  <section id="services" class="py-32 relative bg-gray-100">
-    <div class="max-w-7xl mx-auto px-6">
-      <div class="text-center mb-20">
-        <span class="text-gray-500 text-sm font-medium tracking-wider uppercase">Services</span>
-        <h2 class="text-4xl md:text-5xl font-bold mt-4 text-gray-900">事業内容</h2>
-        <p class="text-gray-500 mt-4 max-w-2xl mx-auto">
-          ソフトウェア開発全般を手がけ、特に業務効率化に強みがあります
-        </p>
-      </div>
-
-      <div class="grid md:grid-cols-2 gap-8">
-        {SERVICES.map((service) => (
-          <div class="p-8 rounded-2xl bg-white border border-gray-200 shadow-sm">
-            <div class="flex items-start gap-6">
-              <div class={`w-14 h-14 rounded-xl ${service.iconBgClass} flex items-center justify-center flex-shrink-0`}>
-                <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d={service.iconPath} />
-                </svg>
-              </div>
-              <div>
-                <h3 class="text-xl font-bold text-gray-900 mb-3">{service.title}</h3>
-                <p class="text-gray-500 leading-relaxed mb-4">
-                  {service.description}
-                </p>
-                <ul class="text-gray-600 text-sm space-y-2">
-                  {service.items.map((item) => (
-                    <li class="flex items-center gap-2">
-                      <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+      <!-- Hero visual: 相談がプロダクトになるまでを自動で進める -->
+      <div class="reveal" style="--d: 200ms">
+        <div class="hero-card relative rounded-3xl bg-white border border-gray-200 shadow-xl p-6 md:p-8" data-stepper>
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex gap-1.5" aria-hidden="true">
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-gray-200"></span>
             </div>
+            <span class="text-xs text-gray-400 font-medium tracking-wider uppercase">Project Flow</span>
+          </div>
+
+          <div class="rounded-2xl bg-gray-50 border border-gray-200 p-4 mb-6">
+            <p class="text-xs text-gray-400 mb-1">ご相談メモ</p>
+            <p class="text-sm text-gray-700 leading-relaxed typing">
+              「予約を電話とExcelで管理していて、月末の集計が大変で…」
+            </p>
+          </div>
+
+          <ol class="space-y-2">
+            {PROCESS_STEPS.map((step, i) => (
+              <li class="step flex items-center gap-4 rounded-xl px-4 py-3" data-step={i}>
+                <span class="step-dot flex items-center justify-center w-8 h-8 rounded-full border text-xs font-bold shrink-0">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-semibold">{step.label}</p>
+                  <p class="step-sub text-xs truncate">{step.deliverable}</p>
+                </div>
+                <svg class="step-check w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" /></svg>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Clients -->
+  <section class="py-14 bg-white border-y border-gray-200">
+    <div class="max-w-7xl mx-auto px-6">
+      <p class="text-center text-sm text-gray-500 mb-8">
+        取引先実績 <span class="ml-2 inline-block px-3 py-1 rounded-full bg-gray-100 text-gray-600 text-xs font-medium">Coming soon</span>
+      </p>
+      <div class="marquee relative overflow-hidden" aria-hidden="true">
+        <div class="marquee-track flex gap-6 w-max">
+          {[...Array(12)].map(() => (
+            <div class="w-36 h-14 rounded-xl border border-dashed border-gray-300 bg-gray-50 flex items-center justify-center text-xs text-gray-400 tracking-wider">
+              LOGO
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Strengths -->
+  <section class="py-24 md:py-32 bg-white">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="max-w-3xl mb-16 reveal">
+        <span class="text-gray-500 text-sm font-medium tracking-wider uppercase">Why xiknot</span>
+        <h2 class="text-3xl md:text-5xl font-bold mt-4 text-gray-900 leading-tight">
+          作り手であり、<br class="sm:hidden" />使い手でもあるチーム。
+        </h2>
+        <p class="text-gray-600 mt-6 text-lg leading-relaxed">
+          自分たちのプロダクトで、作ったあとに起きることを毎日経験しています。だから、リリースの先まで考えた提案ができます。
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        {STRENGTHS.map((s, i) => (
+          <div class="spotlight reveal group relative p-8 rounded-2xl bg-gray-50 border border-gray-200 hover-card" style={`--d: ${i * 100}ms`}>
+            <span class="font-display text-5xl font-bold text-gray-200 group-hover:text-gray-900 transition-colors duration-500">{s.no}</span>
+            <h3 class="text-xl font-bold text-gray-900 mt-6 mb-3">{s.title}</h3>
+            <p class="text-gray-600 leading-relaxed">{s.body}</p>
           </div>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- Product Section -->
-  <section class="py-32 relative bg-white">
+  <!-- Process -->
+  <section id="process" class="py-24 md:py-32 bg-gray-900 text-white overflow-hidden">
     <div class="max-w-7xl mx-auto px-6">
-      <div class="text-center mb-20">
-        <span class="text-gray-500 text-sm font-medium tracking-wider uppercase">Product</span>
-        <h2 class="text-4xl md:text-5xl font-bold mt-4 text-gray-900">自社プロダクト</h2>
-        <p class="text-gray-500 mt-4 max-w-2xl mx-auto">
-          研究者の航海を支援するサービスを開発中
+      <div class="max-w-3xl mb-16 reveal">
+        <span class="text-gray-400 text-sm font-medium tracking-wider uppercase">Process</span>
+        <h2 class="text-3xl md:text-5xl font-bold mt-4 leading-tight">相談から運用まで、<br class="sm:hidden" />ひとつのチームで。</h2>
+        <p class="text-gray-400 mt-6 text-lg leading-relaxed">
+          どのフェーズからでも始められます。PoCだけ、保守の引き継ぎだけのご相談も歓迎です。
         </p>
       </div>
 
-      <div class="max-w-4xl mx-auto">
-        <div class="p-8 md:p-12 rounded-2xl bg-gray-50 border border-gray-200">
-          <div class="flex flex-col md:flex-row items-center gap-8">
-            <div class="w-24 h-24 rounded-2xl bg-gray-900 flex items-center justify-center flex-shrink-0">
-              <span class="text-4xl font-bold text-white">ψ</span>
+      <ol class="process grid gap-4 md:grid-cols-2 lg:grid-cols-5 relative">
+        {PROCESS_STEPS.map((step, i) => (
+          <li class="reveal relative rounded-2xl border border-gray-700 bg-gray-800/60 p-6 hover:border-gray-400 transition-colors duration-300" style={`--d: ${i * 90}ms`}>
+            <div class="flex items-center gap-3 mb-5">
+              <span class="flex items-center justify-center w-9 h-9 rounded-full bg-white text-gray-900 text-sm font-bold">{i + 1}</span>
+              <span class="text-sm text-gray-400">{step.label}</span>
             </div>
-            <div class="text-center md:text-left">
-              <h3 class="text-2xl font-bold text-gray-900 mb-2">PsyNaut / サイノート</h3>
-              <p class="text-gray-600 mb-4">
-                心理学研究者のための研究支援プラットフォーム。<br />
-                研究者を"航海者"として捉え、研究活動を支援するツールを提供予定です。
-              </p>
-              <span class="inline-block px-4 py-2 rounded-full bg-gray-200 text-gray-700 text-sm font-medium">
-                Coming Soon
-              </span>
+            <h3 class="text-lg font-bold mb-3">{step.title}</h3>
+            <p class="text-sm text-gray-400 leading-relaxed mb-5">{step.description}</p>
+            <p class="text-xs text-gray-300 border-t border-gray-700 pt-4">
+              <span class="text-gray-500">成果物：</span>{step.deliverable}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services" class="py-24 md:py-32 bg-gray-100">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="max-w-3xl mb-16 reveal">
+        <span class="text-gray-500 text-sm font-medium tracking-wider uppercase">Services</span>
+        <h2 class="text-3xl md:text-5xl font-bold mt-4 text-gray-900">できること</h2>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        {SERVICES.map((service, i) => (
+          <div class="spotlight reveal group p-8 rounded-2xl bg-white border border-gray-200 hover-card" style={`--d: ${i * 100}ms`}>
+            <div class={`w-12 h-12 rounded-xl ${service.iconBgClass} flex items-center justify-center mb-6 group-hover:-rotate-6 transition-transform duration-300`}>
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d={service.iconPath} />
+              </svg>
             </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-3">{service.title}</h3>
+            <p class="text-gray-600 leading-relaxed mb-6">{service.description}</p>
+            <ul class="text-gray-600 text-sm space-y-2">
+              {service.items.map((item) => (
+                <li class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-gray-400"></span>
+                  {item}
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+        ))}
       </div>
     </div>
   </section>
 
-  <!-- News Section -->
-  <section class="py-32 relative bg-gray-100">
+  <!-- Product -->
+  <section class="py-24 md:py-32 bg-white">
+    <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal">
+        <span class="text-gray-500 text-sm font-medium tracking-wider uppercase">Our Product</span>
+        <h2 class="text-3xl md:text-5xl font-bold mt-4 text-gray-900 leading-tight">PsyNaut / サイノート</h2>
+        <p class="text-gray-600 mt-6 text-lg leading-relaxed">
+          心理学研究者のための、実験・アンケートの設計から回答の収集、分析までをつなぐ研究支援プラットフォーム。研究者を「航海者」に見立て、研究の航海を支えます。
+        </p>
+        <p class="text-gray-600 mt-4 leading-relaxed">
+          受託開発で使う設計・テスト・運用の型は、このプロダクトで毎日磨いています。
+        </p>
+        <a href="https://psynaut.app" target="_blank" rel="noopener" class="btn-arrow mt-8 inline-flex items-center gap-2 font-semibold text-gray-900 border-b-2 border-gray-900 pb-1">
+          <span>PsyNaut を見る</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+      </div>
+
+      <!-- プロダクト画面のスクリーンショットに差し替える枠 -->
+      <div class="reveal" style="--d: 120ms">
+        <div class="float rounded-3xl bg-gray-900 p-2 shadow-2xl">
+          <div class="rounded-2xl bg-white p-6">
+            <div class="flex items-center gap-3 mb-6">
+              <div class="w-10 h-10 rounded-xl bg-gray-900 flex items-center justify-center text-white text-xl font-bold">ψ</div>
+              <div>
+                <p class="text-sm font-bold text-gray-900">反応時間実験 2026</p>
+                <p class="text-xs text-gray-400">回答を収集中</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-3 mb-6">
+              <div class="rounded-xl bg-gray-50 p-3"><p class="text-xs text-gray-400">回答数</p><p class="text-xl font-bold text-gray-900" data-count="128">0</p></div>
+              <div class="rounded-xl bg-gray-50 p-3"><p class="text-xs text-gray-400">条件</p><p class="text-xl font-bold text-gray-900">4</p></div>
+              <div class="rounded-xl bg-gray-50 p-3"><p class="text-xs text-gray-400">完了率</p><p class="text-xl font-bold text-gray-900"><span data-count="92">0</span>%</p></div>
+            </div>
+            <div class="flex items-end gap-2 h-24" aria-hidden="true">
+              {[40, 65, 50, 85, 70, 95, 60].map((h, i) => (
+                <div class="bar flex-1 rounded-t-md bg-gray-900" style={`--h: ${h}%; --d: ${i * 70}ms`}></div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <p class="mt-3 text-center text-xs text-gray-400">※ モック用のイメージです。実際の画面に差し替えます</p>
+      </div>
+    </div>
+
+    <div class="reveal mt-20">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
+        <h3 class="text-xl md:text-2xl font-bold text-gray-900">自社でも、受託でも、同じチームが作っています</h3>
+        <p class="text-xs text-gray-400">※ 画面はイメージです。実際のスクリーンショットに差し替えます</p>
+      </div>
+      <Marquee3D />
+    </div>
+  </section>
+
+  <!-- Story -->
+  <section class="py-24 md:py-32 bg-bg-offwhite">
+    <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
+      <div class="reveal order-2 lg:order-1 aspect-[4/3] rounded-3xl bg-white border border-gray-200 shadow-sm flex flex-col items-center justify-center gap-6">
+        <img src="/logo.svg" alt="xiknot のロゴ" class="w-40 h-40 md:w-56 md:h-56" />
+        <p class="text-2xl md:text-3xl font-bold tracking-tight text-gray-900">株式会社xiknot</p>
+      </div>
+      <div class="reveal order-1 lg:order-2">
+        <span class="text-gray-500 text-sm font-medium tracking-wider uppercase">Our Story</span>
+        <h2 class="text-3xl md:text-4xl font-bold mt-4 text-gray-900 leading-tight">受託の現場から生まれた会社です。</h2>
+        <p class="text-gray-600 mt-6 text-lg leading-relaxed">
+          代表はフリーランスとして、さまざまな事業の受託開発に関わってきました。その中で、作って終わりではなく、使われ続けて成果が出るまで関わりたいと考えるようになり、自社プロダクトの開発を始めました。
+        </p>
+        <p class="text-gray-600 mt-4 text-lg leading-relaxed">
+          受託と自社開発、両方の視点を持つチームとして、事業のパートナーになります。
+        </p>
+        <a href="/about" class="btn-arrow mt-8 inline-flex items-center gap-2 font-semibold text-gray-900 border-b-2 border-gray-900 pb-1">
+          <span>私たちについて</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section class="py-24 md:py-32 bg-gray-100">
     <div class="max-w-7xl mx-auto px-6">
       <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-6 mb-12">
         <div>
           <span class="text-gray-500 text-sm font-medium tracking-wider uppercase">News</span>
-          <h2 class="text-4xl md:text-5xl font-bold mt-4 text-gray-900">お知らせ</h2>
+          <h2 class="text-3xl md:text-5xl font-bold mt-4 text-gray-900">お知らせ</h2>
         </div>
-        <a href="/news" class="group flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors">
+        <a href="/news" class="btn-arrow flex items-center gap-2 text-gray-500 hover:text-gray-900 transition-colors">
           <span>すべて見る</span>
-          <svg class="w-4 h-4 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-          </svg>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" /></svg>
         </a>
       </div>
 
       {latestNews.length > 0 ? (
         <div class="grid md:grid-cols-3 gap-6">
           {latestNews.map((article) => (
-            <NewsCard
-              slug={article.id}
-              title={article.data.title}
-              date={article.data.date}
-              description={article.data.description}
-            />
+            <NewsCard slug={article.id} title={article.data.title} date={article.data.date} description={article.data.description} />
           ))}
         </div>
       ) : (
@@ -206,19 +309,77 @@ const latestNews = news
     </div>
   </section>
 
-  <!-- CTA Section -->
-  <section class="py-32 relative overflow-hidden bg-gray-900">
-    <div class="max-w-4xl mx-auto px-6 text-center">
-      <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
-        一緒に課題を解決しませんか？
+  <!-- CTA -->
+  <section class="py-24 md:py-32 bg-gray-900">
+    <div class="max-w-4xl mx-auto px-6 text-center reveal">
+      <h2 class="text-3xl md:text-5xl font-bold text-white mb-6 leading-tight">
+        まだ「ざっくり」で、<br class="sm:hidden" />大丈夫です。
       </h2>
-      <p class="text-xl text-gray-400 mb-10 max-w-2xl mx-auto">
-        難しい問題ほど、私たちの出番です。<br />
-        まずはお気軽にご相談ください。
+      <p class="text-lg md:text-xl text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
+        要件や予算が決まっていなくても構いません。<br class="hidden md:inline" />
+        話しながら、作るべきものを一緒に見つけましょう。
       </p>
-      <a href="/contact" class="inline-block bg-white text-gray-900 text-lg px-10 py-4 rounded-full font-semibold hover:bg-gray-100 transition-colors">
-        お問い合わせ
+      <a href="/contact" class="btn-arrow inline-flex items-center gap-2 bg-white text-gray-900 text-lg px-10 py-4 rounded-full font-semibold hover:bg-gray-100 transition-colors">
+        <span>相談してみる</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
       </a>
     </div>
   </section>
 </Layout>
+
+<script>
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.classList.add('is-visible');
+        entry.target.querySelectorAll<HTMLElement>('[data-count]').forEach(countUp);
+        io.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.15 },
+  );
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+  function countUp(el: HTMLElement) {
+    const target = Number(el.dataset.count);
+    if (reduceMotion) {
+      el.textContent = String(target);
+      return;
+    }
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / 1200, 1);
+      el.textContent = String(Math.round(target * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  const stepper = document.querySelector<HTMLElement>('[data-stepper]');
+  if (stepper) {
+    const steps = stepper.querySelectorAll<HTMLElement>('[data-step]');
+    let active = reduceMotion ? steps.length - 1 : 0;
+    const render = () =>
+      steps.forEach((s, i) => {
+        s.dataset.state = i < active ? 'done' : i === active ? 'active' : 'todo';
+      });
+    render();
+    if (!reduceMotion) {
+      setInterval(() => {
+        active = (active + 1) % (steps.length + 1);
+        render();
+      }, 1400);
+    }
+  }
+
+  document.querySelectorAll<HTMLElement>('.spotlight').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--x', `${e.clientX - r.left}px`);
+      card.style.setProperty('--y', `${e.clientY - r.top}px`);
+    });
+  });
+</script>

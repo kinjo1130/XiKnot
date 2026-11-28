@@ -7,14 +7,14 @@ const news = await getCollection('news');
 const sortedNews = news.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
-<Layout title="ニュース" description="株式会社XiKnotの最新ニュースをお届けします。">
+<Layout title="ニュース" description="株式会社xiknotの最新ニュースをお届けします。">
   <!-- Hero Section -->
   <section class="relative pt-32 pb-20 bg-bg-offwhite">
     <div class="max-w-7xl mx-auto px-6">
       <span class="text-gray-500 text-sm font-medium tracking-wider uppercase">News</span>
       <h1 class="text-5xl md:text-6xl font-bold mt-4 text-gray-900">ニュース</h1>
       <p class="text-gray-500 mt-4 max-w-2xl text-lg">
-        株式会社XiKnotの最新情報をお届けします。
+        株式会社xiknotの最新情報をお届けします。
       </p>
     </div>
   </section>
