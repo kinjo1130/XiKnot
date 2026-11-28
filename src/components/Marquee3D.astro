@@ -11,21 +11,21 @@ const TILES: Tile[] = [
   { kind: 'kanban', title: '開発の進み具合' },
   { kind: 'copy', title: 'ざっくりした相談から、動くプロダクトまで。' },
   { kind: 'code', title: 'テスト' },
-  { kind: 'brand', title: 'xiknot' },
+  { kind: 'logo', title: 'xiknot' },
   { kind: 'monitor', title: '稼働状況' },
   { kind: 'chart', title: '条件ごとの平均' },
 ];
 
-const COLUMNS = 4;
-const PER_COLUMN = 6;
+const COLUMNS = 6;
+const PER_COLUMN = 7;
 const columns = Array.from({ length: COLUMNS }, (_, c) =>
   Array.from({ length: PER_COLUMN }, (_, r) => TILES[(c * 3 + r) % TILES.length]),
 );
 ---
 
-<div class="m3d relative h-[380px] sm:h-[460px] lg:h-[560px] overflow-hidden rounded-3xl bg-gray-950 ring-1 ring-gray-800" aria-hidden="true">
+<div class="m3d relative h-[380px] sm:h-[460px] lg:h-[600px] overflow-hidden bg-gray-950" aria-hidden="true">
   <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 scale-[0.5] sm:scale-75 lg:scale-100">
-    <div class="m3d-plane grid grid-cols-4 gap-6 w-[1400px]">
+    <div class="m3d-plane grid grid-cols-6 gap-6 w-[2100px]">
       {columns.map((tiles, c) => (
         <div class="m3d-col flex flex-col gap-6" style={`--dur: ${18 + c * 4}s; animation-direction: ${c % 2 ? 'alternate-reverse' : 'alternate'}`}>
           {tiles.map((t) => (
@@ -33,10 +33,16 @@ const columns = Array.from({ length: COLUMNS }, (_, c) =>
               {t.kind === 'brand' && (
                 <div class="m-auto text-4xl font-bold tracking-tight text-white">{t.title}</div>
               )}
+              {t.kind === 'logo' && (
+                <div class="m-auto flex flex-col items-center gap-3">
+                  <img src="/logo.svg" alt="" class="w-28 h-28 invert" />
+                  <span class="text-2xl font-bold tracking-tight text-white">{t.title}</span>
+                </div>
+              )}
               {t.kind === 'copy' && (
                 <p class="m-auto text-center text-2xl font-bold leading-snug text-gray-200">{t.title}</p>
               )}
-              {!['brand', 'copy'].includes(t.kind) && (
+              {!['brand', 'logo', 'copy'].includes(t.kind) && (
                 <p class="text-sm font-semibold text-gray-300 mb-4">{t.title}</p>
               )}
               {t.kind === 'dashboard' && (
