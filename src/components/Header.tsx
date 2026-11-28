@@ -92,6 +92,7 @@ export default function Header() {
                 <li key={link.href}>
                   <a
                     href={link.href}
+                    onClick={() => setIsMenuOpen(false)}
                     className="block px-4 py-3 rounded-xl text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-all duration-200"
                   >
                     {link.label}
