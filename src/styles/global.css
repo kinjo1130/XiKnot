@@ -174,13 +174,16 @@ a {
 }
 
 .reveal {
-  opacity: 0;
-  transform: translateY(16px);
   transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: var(--d, 0ms);
 }
 
-.reveal.is-visible {
+.js .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.js .reveal.is-visible {
   opacity: 1;
   transform: none;
 }
@@ -299,12 +302,16 @@ a {
 }
 
 .bar {
-  height: 0;
+  height: var(--h);
   transition: height 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
   transition-delay: var(--d, 0ms);
 }
 
-.is-visible .bar {
+.js .bar {
+  height: 0;
+}
+
+.js .is-visible .bar {
   height: var(--h);
 }
 
@@ -313,11 +320,11 @@ a {
   .bar {
     transition: none;
   }
-  .reveal {
+  .js .reveal {
     opacity: 1;
     transform: none;
   }
-  .bar {
+  .js .bar {
     height: var(--h);
   }
   .ping,
