@@ -2,9 +2,10 @@ import { useState } from 'react';
 
 const navLinks = [
   { href: '/', label: 'ホーム' },
+  { href: '/#services', label: 'サービス' },
+  { href: '/#process', label: '進め方' },
   { href: '/about', label: '会社概要' },
   { href: '/news', label: 'ニュース' },
-  { href: '/contact', label: 'お問い合わせ' },
 ];
 
 export default function Header() {
@@ -27,13 +28,13 @@ export default function Header() {
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:block">
+          <nav className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className="px-4 py-2 rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all duration-200 text-sm font-medium"
+                    className="px-4 py-2 rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all duration-200 text-sm font-medium whitespace-nowrap"
                   >
                     {link.label}
                   </a>
@@ -51,7 +52,7 @@ export default function Header() {
           </nav>
 
           {/* Mobile Menu Button */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <button
               className="p-2 text-gray-600 hover:text-gray-900 transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -85,7 +86,7 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <nav className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
+          <nav className="lg:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
             <ul className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <li key={link.href}>
