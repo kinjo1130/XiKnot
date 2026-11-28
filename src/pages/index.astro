@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import NewsCard from '../components/NewsCard';
+import Marquee3D from '../components/Marquee3D.astro';
 import { SERVICES, PROCESS_STEPS } from '../data/services';
 
 const news = await getCollection('news');
@@ -247,6 +248,14 @@ const STRENGTHS = [
         </div>
         <p class="mt-3 text-center text-xs text-gray-400">※ モック用のイメージです。実際の画面に差し替えます</p>
       </div>
+    </div>
+
+    <div class="reveal max-w-7xl mx-auto px-6 mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-6">
+        <h3 class="text-xl md:text-2xl font-bold text-gray-900">自社でも、受託でも、同じチームが作っています</h3>
+        <p class="text-xs text-gray-400">※ 画面はイメージです。実際のスクリーンショットに差し替えます</p>
+      </div>
+      <Marquee3D />
     </div>
   </section>
 

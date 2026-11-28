@@ -315,6 +315,37 @@ a {
   height: var(--h);
 }
 
+.m3d-plane {
+  transform: rotateX(55deg) rotateZ(-45deg);
+  transform-style: preserve-3d;
+}
+
+.m3d-col {
+  animation: m3d-drift var(--dur, 20s) ease-in-out infinite;
+}
+
+@keyframes m3d-drift {
+  from {
+    transform: translateY(-160px);
+  }
+  to {
+    transform: translateY(160px);
+  }
+}
+
+.contact-map {
+  transform: perspective(900px) rotateX(28deg);
+  mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 70%, transparent);
+}
+
+.contact-grid {
+  background-image:
+    linear-gradient(to right, rgb(0 0 0 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(0 0 0 / 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: radial-gradient(ellipse at top right, #000, transparent 65%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .bar {
@@ -328,6 +359,7 @@ a {
     height: var(--h);
   }
   .ping,
+  .m3d-col,
   .marquee-track,
   .float {
     animation: none;
