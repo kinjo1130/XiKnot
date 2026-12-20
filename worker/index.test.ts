@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { handleRequest, type Deps, type Env } from './index';
+import { handleRequest, serveVideoRange, type Deps, type Env } from './index';
 
 const NOW = new Date('2026-10-11T03:04:05Z'); // JST 12:04:05
 
@@ -61,6 +61,60 @@ describe('ルーティング', () => {
     const { deps, env } = setup();
     const res = await handleRequest(new Request('https://xiknot.com/api/contact'), env, deps);
     expect(res.status).toBe(405);
+  });
+});
+
+describe('動画の範囲指定', () => {
+  const video = () =>
+    new Response('0123456789', { headers: { 'Content-Type': 'video/mp4', ETag: '"v1"', 'X-Frame-Options': 'SAMEORIGIN' } });
+  const get = (headers: Record<string, string>, method = 'GET') =>
+    new Request('https://xiknot.com/a.mp4', { method, headers });
+
+  it.each([
+    ['bytes=0-1', '01', 'bytes 0-1/10'],
+    ['bytes=4-', '456789', 'bytes 4-9/10'],
+    ['bytes=-3', '789', 'bytes 7-9/10'],
+    ['bytes=-99', '0123456789', 'bytes 0-9/10'],
+    ['bytes=8-99', '89', 'bytes 8-9/10'],
+  ])('%s は 206 で該当部分を返す', async (range, body, contentRange) => {
+    const res = await serveVideoRange(get({ Range: range }), video());
+    expect(res.status).toBe(206);
+    expect(res.headers.get('Content-Range')).toBe(contentRange);
+    expect(res.headers.get('Content-Length')).toBe(String(body.length));
+    expect(res.headers.get('X-Frame-Options')).toBe('SAMEORIGIN');
+    expect(await res.text()).toBe(body);
+  });
+
+  it.each(['bytes=10-', 'bytes=-0'])('範囲外の %s は 416', async (range) => {
+    const res = await serveVideoRange(get({ Range: range }), video());
+    expect(res.status).toBe(416);
+    expect(res.headers.get('Content-Range')).toBe('bytes */10');
+  });
+
+  it.each([
+    ['指定なし', {}],
+    ['複数範囲', { Range: 'bytes=0-1,3-4' }],
+    ['始点が終点より後', { Range: 'bytes=5-2' }],
+    ['不正な形式', { Range: 'bytes=-' }],
+    ['If-Range が不一致', { Range: 'bytes=0-1', 'If-Range': '"old"' }],
+  ])('%s は 200 で全体を返す', async (_label, headers: Record<string, string>) => {
+    const res = await serveVideoRange(get(headers), video());
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Accept-Ranges')).toBe('bytes');
+    expect(await res.text()).toBe('0123456789');
+  });
+
+  it('If-Range が一致すれば 206', async () => {
+    const res = await serveVideoRange(get({ Range: 'bytes=0-1', 'If-Range': '"v1"' }), video());
+    expect(res.status).toBe(206);
+  });
+
+  it('HEAD と 304 と動画以外には範囲指定を適用しない', async () => {
+    expect((await serveVideoRange(get({ Range: 'bytes=0-1' }, 'HEAD'), video())).status).toBe(200);
+    const notModified = new Response(null, { status: 304 });
+    expect(await serveVideoRange(get({ Range: 'bytes=0-1' }), notModified)).toBe(notModified);
+    const html = new Response('html', { headers: { 'Content-Type': 'text/html' } });
+    expect(await serveVideoRange(get({ Range: 'bytes=0-1' }), html)).toBe(html);
   });
 });
 

@@ -209,13 +209,43 @@ async function handleContact(request: Request, env: Env, deps: Deps): Promise<Re
   return json({ ok: true }, 200);
 }
 
+// Safari は動画を範囲指定で取りに来て、206 が返らないと再生しない。静的アセット配信は範囲指定に
+// 対応せず常に全体を返すため、ここで切り出す。複数範囲や不正な指定は無視して全体を返す（RFC 9110）。
+export async function serveVideoRange(request: Request, asset: Response): Promise<Response> {
+  if (asset.status !== 200 || !asset.headers.get('Content-Type')?.startsWith('video/')) return asset;
+  const headers = new Headers(asset.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  const full = () => new Response(asset.body, { status: 200, headers });
+
+  const match = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range')?.trim() ?? '');
+  if (request.method !== 'GET' || !match || (!match[1] && !match[2])) return full();
+  // 途中まで取得したあとに動画が差し替わっていたら、継ぎ足さずに全体を返す
+  const ifRange = request.headers.get('If-Range');
+  if (ifRange && (ifRange.startsWith('W/') || ifRange !== asset.headers.get('ETag'))) return full();
+  if (match[1] && match[2] && Number(match[1]) > Number(match[2])) return full();
+
+  const bytes = await asset.arrayBuffer();
+  const size = bytes.byteLength;
+  // 「bytes=-500」は末尾の 500 バイト
+  const start = match[1] ? Number(match[1]) : Math.max(size - Number(match[2]), 0);
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (start >= size) {
+    headers.delete('Content-Length');
+    headers.set('Content-Range', `bytes */${size}`);
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set('Content-Range', `bytes ${start}-${end}/${size}`);
+  headers.set('Content-Length', String(end - start + 1));
+  return new Response(bytes.slice(start, end + 1), { status: 206, headers });
+}
+
 export async function handleRequest(request: Request, env: Env, deps: Deps): Promise<Response> {
   const url = new URL(request.url);
   if (url.hostname === 'www.xiknot.com') {
     return Response.redirect(`https://xiknot.com${url.pathname}${url.search}`, 301);
   }
   if (url.pathname === '/api/contact') return handleContact(request, env, deps);
-  return env.ASSETS.fetch(request);
+  return serveVideoRange(request, await env.ASSETS.fetch(request));
 }
 
 export default {
