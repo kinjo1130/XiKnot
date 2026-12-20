@@ -72,6 +72,7 @@ describe('入力検証', () => {
     ['email 欠落', { ...valid, email: '' }, 'email'],
     ['不正な email', { ...valid, email: 'not-an-email' }, 'email'],
     ['email が 255 字', { ...valid, email: `${'a'.repeat(250)}@b.cc` }, 'email'],
+    ['全角を含む email', { ...valid, email: 'たろう@example.com' }, 'email'],
     ['company が 101 字', { ...valid, company: 'a'.repeat(101) }, 'company'],
     ['phone が 31 字', { ...valid, phone: '1'.repeat(31) }, 'phone'],
     ['不正な category', { ...valid, subject: 'hack' }, 'subject'],
@@ -166,6 +167,31 @@ describe('Turnstile と送信', () => {
     const res = await handleRequest(post(valid), env, deps);
     expect(res.status).toBe(502);
     expect(await res.json()).toEqual({ ok: false, error: 'send_failed' });
+  });
+
+  it.each(['RESEND_API_KEY', 'TURNSTILE_SECRET_KEY'] as const)('%s が未登録なら 502 で外部を呼ばない', async (key) => {
+    const { deps, env, calls } = setup();
+    const res = await handleRequest(post(valid), { ...env, [key]: '' }, deps);
+    expect(res.status).toBe(502);
+    expect(calls).toHaveLength(0);
+  });
+
+  it.each([
+    ['turnstile', 403, 'turnstile_failed'],
+    ['resend', 502, 'send_failed'],
+  ])('%s への通信が時間切れでもエラーを返す', async (service, status, error) => {
+    const { deps, env } = setup();
+    const ok = deps.fetch;
+    const res = await handleRequest(post(valid), env, {
+      ...deps,
+      fetch: async (url, init) => {
+        expect(init?.signal).toBeInstanceOf(AbortSignal);
+        if (url.includes(service)) throw new DOMException('timeout', 'TimeoutError');
+        return ok(url, init);
+      },
+    });
+    expect(res.status).toBe(status);
+    expect(await res.json()).toEqual({ ok: false, error });
   });
 
   it('正常系: Resend に from/to/reply_to/subject/text が渡る', async () => {

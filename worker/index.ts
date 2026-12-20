@@ -14,6 +14,8 @@ export interface Deps {
 const MAX_BODY_BYTES = 64 * 1024;
 const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 const RESEND_URL = 'https://api.resend.com/emails';
+// 外部サービスが応答しないとき、送信中のまま待たせ続けないための上限
+const OUTBOUND_TIMEOUT_MS = 10_000;
 
 // contact.astro の select の value と表示名
 export const CATEGORIES: Record<string, string> = {
@@ -44,7 +46,8 @@ function field(form: FormData, key: string): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-const EMAIL_PATTERN = /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
+// 全角文字などは Resend が受け付けず送信失敗になるため、表示できる ASCII 文字だけを通す
+const EMAIL_PATTERN = /^(?=[\x21-\x7e]+$)[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/;
 
 export function validateContact(
   form: FormData,
@@ -106,7 +109,11 @@ async function verifyTurnstile(form: FormData, request: Request, env: Env, deps:
   const ip = request.headers.get('CF-Connecting-IP');
   if (ip) body.set('remoteip', ip);
   try {
-    const res = await deps.fetch(TURNSTILE_URL, { method: 'POST', body });
+    const res = await deps.fetch(TURNSTILE_URL, {
+      method: 'POST',
+      body,
+      signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
+    });
     if (!res.ok) {
       console.error('turnstile_http_error', res.status);
       return false;
@@ -167,6 +174,12 @@ async function handleContact(request: Request, env: Env, deps: Deps): Promise<Re
   const parsed = validateContact(form);
   if (!parsed.ok) return json({ ok: false, error: 'invalid_input', fields: parsed.fields }, 400);
 
+  // secret の登録漏れは利用者には直せないので、入力の誤りや確認失敗と区別してログに残す
+  if (!env.TURNSTILE_SECRET_KEY || !env.RESEND_API_KEY) {
+    console.error('missing_secret');
+    return json({ ok: false, error: 'send_failed' }, 502);
+  }
+
   if (!(await verifyTurnstile(form, request, env, deps))) {
     return json({ ok: false, error: 'turnstile_failed' }, 403);
   }
@@ -183,6 +196,7 @@ async function handleContact(request: Request, env: Env, deps: Deps): Promise<Re
         subject,
         text,
       }),
+      signal: AbortSignal.timeout(OUTBOUND_TIMEOUT_MS),
     });
     if (!res.ok) {
       console.error('resend_http_error', res.status);

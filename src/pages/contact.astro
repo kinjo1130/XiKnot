@@ -43,7 +43,7 @@ import { TURNSTILE_SITE_KEY } from '../data/contact';
           <span class="w-6 h-6 bg-gray-300/60"></span><span></span><span class="w-6 h-6 bg-gray-300/40"></span>
           <span></span><span class="w-6 h-6 bg-gray-300/50"></span><span></span>
         </div>
-          <form id="contact-form" class="relative space-y-6">
+          <form id="contact-form" method="post" action="/api/contact" class="relative space-y-6">
             <div class="grid md:grid-cols-2 gap-6">
               <div>
                 <label for="company" class="block text-sm font-medium text-gray-700 mb-2">
@@ -53,6 +53,8 @@ import { TURNSTILE_SITE_KEY } from '../data/contact';
                   type="text"
                   id="company"
                   name="company"
+                  maxlength="100"
+                  autocomplete="organization"
                   class="w-full px-4 py-3 rounded-lg bg-white border border-gray-200 shadow-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/20 outline-none transition-all"
                   placeholder="株式会社○○"
                 />
@@ -66,6 +68,8 @@ import { TURNSTILE_SITE_KEY } from '../data/contact';
                   type="text"
                   id="name"
                   name="name"
+                  maxlength="100"
+                  autocomplete="name"
                   required
                   class="w-full px-4 py-3 rounded-lg bg-white border border-gray-200 shadow-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/20 outline-none transition-all"
                   placeholder="山田 太郎"
@@ -82,6 +86,8 @@ import { TURNSTILE_SITE_KEY } from '../data/contact';
                   type="email"
                   id="email"
                   name="email"
+                  maxlength="254"
+                  autocomplete="email"
                   required
                   class="w-full px-4 py-3 rounded-lg bg-white border border-gray-200 shadow-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/20 outline-none transition-all"
                   placeholder="example@company.com"
@@ -96,6 +102,8 @@ import { TURNSTILE_SITE_KEY } from '../data/contact';
                   type="tel"
                   id="phone"
                   name="phone"
+                  maxlength="30"
+                  autocomplete="tel"
                   class="w-full px-4 py-3 rounded-lg bg-white border border-gray-200 shadow-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/20 outline-none transition-all"
                   placeholder="03-1234-5678"
                 />
@@ -128,6 +136,7 @@ import { TURNSTILE_SITE_KEY } from '../data/contact';
               <textarea
                 id="message"
                 name="message"
+                maxlength="5000"
                 rows="5"
                 required
                 class="w-full px-4 py-3 rounded-lg bg-white border border-gray-200 shadow-sm text-gray-900 placeholder-gray-400 focus:border-gray-900 focus:ring-2 focus:ring-gray-900/20 outline-none transition-all resize-none"
@@ -136,6 +145,10 @@ import { TURNSTILE_SITE_KEY } from '../data/contact';
             </div>
 
             <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY}></div>
+
+            <p class="text-sm text-gray-600">
+              お預かりした情報の扱いは<a href="/privacy" target="_blank" rel="noopener" class="underline hover:text-accent">プライバシーポリシー</a>をご確認ください。
+            </p>
 
             <p id="contact-error" role="alert" class="hidden text-sm text-red-700"></p>
 
@@ -176,12 +189,31 @@ import { TURNSTILE_SITE_KEY } from '../data/contact';
     payload_too_large: '送信内容が大きすぎます。内容を短くしてお試しください。',
     send_failed: '送信に失敗しました。時間をおいて再度お試しいただくか、メールにてご連絡ください。',
   };
+  const FIELD_LABELS: Record<string, string> = {
+    company: '会社名',
+    name: 'お名前',
+    email: 'メールアドレス',
+    phone: '電話番号',
+    subject: 'お問い合わせ種別',
+    message: 'お問い合わせ内容',
+  };
+  const TURNSTILE_PENDING =
+    '送信前の確認が終わっていません。数秒待ってから、もう一度「送信する」を押してください。続く場合は、ページ内のメールアドレスへご連絡ください。';
   const NETWORK_ERROR = '通信に失敗しました。ネットワーク環境をご確認のうえ、もう一度お試しください。';
 
   function showError(message: string) {
     if (!errorBox) return;
     errorBox.textContent = message;
     errorBox.classList.remove('hidden');
+  }
+
+  function errorMessage(data: unknown): string {
+    if (typeof data !== 'object' || data === null || !('error' in data)) return ERROR_MESSAGES.send_failed;
+    if (data.error === 'invalid_input' && 'fields' in data && Array.isArray(data.fields)) {
+      const labels = data.fields.map((f) => FIELD_LABELS[String(f)]).filter(Boolean);
+      if (labels.length > 0) return `${labels.join('・')}の入力内容をご確認ください。`;
+    }
+    return ERROR_MESSAGES[String(data.error)] ?? ERROR_MESSAGES.send_failed;
   }
 
   function resetTurnstile() {
@@ -192,25 +224,25 @@ import { TURNSTILE_SITE_KEY } from '../data/contact';
     event.preventDefault();
     if (!button) return;
     errorBox?.classList.add('hidden');
+    const body = new FormData(form);
+    if (!body.get('cf-turnstile-response')) {
+      showError(TURNSTILE_PENDING);
+      return;
+    }
     const label = button.querySelector('span');
     const originalLabel = label?.textContent ?? '';
     button.disabled = true;
     if (label) label.textContent = '送信中...';
 
     try {
-      const res = await fetch('/api/contact', { method: 'POST', body: new FormData(form) });
+      const res = await fetch('/api/contact', { method: 'POST', body });
       if (res.ok) {
         form.classList.add('hidden');
         success?.classList.remove('hidden');
         success?.focus();
         return;
       }
-      const data: unknown = await res.json().catch(() => null);
-      const code =
-        typeof data === 'object' && data !== null && 'error' in data && typeof data.error === 'string'
-          ? data.error
-          : '';
-      showError(ERROR_MESSAGES[code] ?? ERROR_MESSAGES.send_failed);
+      showError(errorMessage(await res.json().catch(() => null)));
     } catch {
       showError(NETWORK_ERROR);
     }
