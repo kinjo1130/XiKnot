@@ -79,3 +79,37 @@ GitHubリポジトリと連携し、`cloudbuild.yaml`を使用して自動デプ
 - **月額**: 約$0〜5（通常の会社HPトラフィック）
 
 # XiKnot
+
+## お問い合わせフォームと Cloudflare Workers
+
+静的サイト (`dist/`) を Workers の静的アセット配信で返し、`/api/contact` だけ Worker (`worker/index.ts`) が処理する。
+Turnstile で確認したあと、Resend から `info@xiknot.com` へメールを送る。宛先と差出人は `wrangler.jsonc` の `vars`。
+
+### 必要な secret
+
+| 名前 | 値 |
+| --- | --- |
+| `TURNSTILE_SECRET_KEY` | Turnstile「xiknot.com お問い合わせフォーム」の secret key |
+| `RESEND_API_KEY` | Resend の API key（Sending access、対象は `xiknot.com` のみ） |
+
+```bash
+npx wrangler secret put TURNSTILE_SECRET_KEY
+npx wrangler secret put RESEND_API_KEY
+```
+
+### 手元で試す
+
+本番のサイトキーは localhost では動かないので、公式のテスト用キーでビルドする。
+
+```bash
+cp .dev.vars.example .dev.vars   # コミットしない。RESEND_API_KEY が仮の値ならメールは送られない
+PUBLIC_TURNSTILE_SITE_KEY=1x00000000000000000000AA npm run build
+npx wrangler dev --port 8790
+npm test && npm run typecheck
+```
+
+### デプロイ
+
+```bash
+npm run deploy   # 本番のサイトキーでビルドし直してから公開する
+```
