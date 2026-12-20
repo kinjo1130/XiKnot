@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { COMPANY } from '../data/company';
+import { TURNSTILE_SITE_KEY } from '../data/contact';
 ---
 
 <Layout title="お問い合わせ" description="株式会社xiknotへのお問い合わせページです。">
@@ -12,27 +13,25 @@ import { COMPANY } from '../data/company';
             <path d="M3 6.5A2.5 2.5 0 015.5 4h13A2.5 2.5 0 0121 6.5v.3l-9 5.6-9-5.6v-.3zM3 9.2V17.5A2.5 2.5 0 005.5 20h13a2.5 2.5 0 002.5-2.5V9.2l-8.47 5.27a1 1 0 01-1.06 0L3 9.2z" />
           </svg>
         </div>
-        <span class="block mt-8 text-gray-500 text-sm font-medium tracking-wider uppercase">Contact</span>
+        <span class="block mt-8 text-accent text-sm font-medium tracking-wider uppercase">Contact</span>
         <h1 class="text-4xl md:text-6xl font-bold mt-3 text-gray-900">お問い合わせ</h1>
-        <p class="text-gray-600 mt-6 max-w-xl text-lg leading-relaxed">
-          要件が固まっていなくても大丈夫です。困っていること、やりたいことを聞かせてください。概算の見積もりや PoC の進め方からご提案します。
+        <p class="text-gray-600 mt-6 max-w-xl text-lg leading-relaxed text-pretty">
+          要件が固まっていなくても大丈夫です。困っていることを聞かせてください。ご相談も、見積もり前の動くモックも無料です。
         </p>
         <p class="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-500">
           <a href={`mailto:${COMPANY.email}`} class="hover:text-gray-900 transition-colors">{COMPANY.email}</a>
-          <span aria-hidden="true">•</span>
-          <span>〒{COMPANY.postalCode} {COMPANY.address}</span>
         </p>
 
         <div class="contact-map relative mt-10 max-w-xl" aria-hidden="true">
           <img src="/world-dots.svg" alt="" class="w-full h-auto select-none" />
           <div class="absolute" style="left: 87.4%; top: 38.6%">
             <div class="absolute right-1.5 top-0 -translate-y-1/2 flex items-center">
-              <span class="whitespace-nowrap rounded-md bg-gray-900 px-2 py-1 text-[11px] font-medium text-white shadow">xiknot（滋賀・草津）</span>
-              <span class="w-5 h-px bg-gray-900"></span>
+              <span class="whitespace-nowrap rounded-md bg-accent px-2 py-1 text-[11px] font-medium text-white shadow">xiknot</span>
+              <span class="w-5 h-px bg-accent"></span>
             </div>
             <span class="absolute -left-1.5 -top-1.5 w-3 h-3">
-              <span class="ping absolute inset-0 rounded-full bg-gray-900 opacity-40"></span>
-              <span class="absolute inset-0 rounded-full bg-gray-900"></span>
+              <span class="ping absolute inset-0 rounded-full bg-accent opacity-40"></span>
+              <span class="absolute inset-0 rounded-full bg-accent"></span>
             </span>
           </div>
         </div>
@@ -44,7 +43,7 @@ import { COMPANY } from '../data/company';
           <span class="w-6 h-6 bg-gray-300/60"></span><span></span><span class="w-6 h-6 bg-gray-300/40"></span>
           <span></span><span class="w-6 h-6 bg-gray-300/50"></span><span></span>
         </div>
-          <form class="relative space-y-6">
+          <form id="contact-form" class="relative space-y-6">
             <div class="grid md:grid-cols-2 gap-6">
               <div>
                 <label for="company" class="block text-sm font-medium text-gray-700 mb-2">
@@ -118,7 +117,6 @@ import { COMPANY } from '../data/company';
                 <option value="service">サービスについて</option>
                 <option value="estimate">お見積もり依頼</option>
                 <option value="partnership">協業のご相談</option>
-                <option value="recruit">採用について</option>
                 <option value="other">その他</option>
               </select>
             </div>
@@ -137,14 +135,87 @@ import { COMPANY } from '../data/company';
               ></textarea>
             </div>
 
+            <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY}></div>
+
+            <p id="contact-error" role="alert" class="hidden text-sm text-red-700"></p>
+
             <div class="flex flex-col sm:flex-row sm:items-center gap-4 pt-2">
-              <button type="submit" class="btn-primary">
+              <button type="submit"
+                id="contact-submit" class="btn-primary">
                 <span>送信する</span>
               </button>
               <p class="text-sm text-gray-500">通常 2 営業日以内にご返信します。</p>
             </div>
           </form>
+
+          <div id="contact-success" role="status" tabindex="-1" class="hidden relative py-16 text-center outline-none">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4">送信が完了しました</h2>
+            <p class="text-gray-600">お問い合わせを受け付けました。担当者よりご連絡いたします。</p>
+          </div>
       </div>
     </div>
   </section>
 </Layout>
+
+<script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script>
+  declare global {
+    interface Window {
+      turnstile?: { reset(): void };
+    }
+  }
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+  const button = document.querySelector<HTMLButtonElement>('#contact-submit');
+  const errorBox = document.querySelector<HTMLElement>('#contact-error');
+  const success = document.querySelector<HTMLElement>('#contact-success');
+
+  const ERROR_MESSAGES: Record<string, string> = {
+    invalid_input: '入力内容に誤りがあります。内容をご確認のうえ、もう一度お試しください。',
+    turnstile_failed: '確認に失敗しました。もう一度お試しください。',
+    payload_too_large: '送信内容が大きすぎます。内容を短くしてお試しください。',
+    send_failed: '送信に失敗しました。時間をおいて再度お試しいただくか、メールにてご連絡ください。',
+  };
+  const NETWORK_ERROR = '通信に失敗しました。ネットワーク環境をご確認のうえ、もう一度お試しください。';
+
+  function showError(message: string) {
+    if (!errorBox) return;
+    errorBox.textContent = message;
+    errorBox.classList.remove('hidden');
+  }
+
+  function resetTurnstile() {
+    window.turnstile?.reset();
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!button) return;
+    errorBox?.classList.add('hidden');
+    const label = button.querySelector('span');
+    const originalLabel = label?.textContent ?? '';
+    button.disabled = true;
+    if (label) label.textContent = '送信中...';
+
+    try {
+      const res = await fetch('/api/contact', { method: 'POST', body: new FormData(form) });
+      if (res.ok) {
+        form.classList.add('hidden');
+        success?.classList.remove('hidden');
+        success?.focus();
+        return;
+      }
+      const data: unknown = await res.json().catch(() => null);
+      const code =
+        typeof data === 'object' && data !== null && 'error' in data && typeof data.error === 'string'
+          ? data.error
+          : '';
+      showError(ERROR_MESSAGES[code] ?? ERROR_MESSAGES.send_failed);
+    } catch {
+      showError(NETWORK_ERROR);
+    }
+    resetTurnstile();
+    button.disabled = false;
+    if (label) label.textContent = originalLabel;
+  });
+</script>

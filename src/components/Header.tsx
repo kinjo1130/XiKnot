@@ -5,7 +5,6 @@ const navLinks = [
   { href: '/#services', label: 'サービス' },
   { href: '/#process', label: '進め方' },
   { href: '/about', label: '会社概要' },
-  { href: '/news', label: 'ニュース' },
 ];
 
 export default function Header() {
@@ -16,11 +15,11 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <a href="/" className="flex items-center gap-3 group">
+          <a href="/" className="flex items-center gap-3">
             <img
               src="/logo.svg"
               alt="xiknot"
-              className="h-10 w-auto group-hover:scale-105 transition-transform"
+              className="h-10 w-auto"
             />
             <span className="text-xl font-bold text-gray-900 hidden sm:block">
               株式会社xiknot

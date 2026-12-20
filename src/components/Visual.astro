@@ -1,0 +1,131 @@
+---
+/** カードの上に置く線画のイラスト。色はアクセントの青と灰色だけにし、動きは reduced-motion で止める */
+interface Props {
+  kind: 'loop' | 'relay' | 'growth' | 'build' | 'connect' | 'verify';
+}
+
+const { kind } = Astro.props;
+
+const relay = ['相談', 'モック', '見積', 'PoC', '開発', '運用'];
+const inputs = ['電話', 'Excel', 'メール'];
+const options = [
+  { name: 'A案', w: 46 },
+  { name: 'B案', w: 64 },
+  { name: 'C案', w: 34 },
+];
+---
+
+<div class="visual aspect-[16/10] rounded-xl bg-white border border-gray-200 overflow-hidden" aria-hidden="true">
+  <svg viewBox="0 0 320 200" class="w-full h-full" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    {kind === 'loop' && (
+      <Fragment>
+        <path d="M160 100C186 62 216 48 242 48a52 52 0 0 1 0 104c-26 0-56-14-82-52S104 48 78 48a52 52 0 0 0 0 104c26 0 56-14 82-52Z" stroke="var(--color-gray-200)" stroke-width="12" />
+        <path class="v-loop" pathLength="100" d="M160 100C186 62 216 48 242 48a52 52 0 0 1 0 104c-26 0-56-14-82-52S104 48 78 48a52 52 0 0 0 0 104c26 0 56-14 82-52Z" stroke="var(--color-accent)" stroke-width="12" />
+        <text x="78" y="105" class="v-label">作る</text>
+        <text x="242" y="105" class="v-label">使う</text>
+      </Fragment>
+    )}
+
+    {kind === 'relay' && (
+      <Fragment>
+        <path d="M35 122H285" stroke="var(--color-gray-200)" stroke-width="2" />
+        <path class="v-draw" pathLength="100" d="M35 122H285" stroke="var(--color-accent)" stroke-width="2" />
+        {relay.map((label, i) => (
+          <Fragment>
+            <circle cx={35 + i * 50} cy="122" r="7" fill="white" stroke="var(--color-accent)" stroke-width="2" />
+            <text x={35 + i * 50} y="150" class="v-small">{label}</text>
+          </Fragment>
+        ))}
+        <g class="v-relay">
+          <rect x="3" y="58" width="64" height="28" rx="14" fill="var(--color-accent)" />
+          <path d="M29 85l6 9 6-9Z" fill="var(--color-accent)" />
+          <text x="35" y="76" class="v-small v-invert">同じ担当</text>
+        </g>
+      </Fragment>
+    )}
+
+    {kind === 'growth' && (
+      <Fragment>
+        {[50, 85, 120, 155].map((y) => <path d={`M40 ${y}H280`} stroke="var(--color-gray-100)" stroke-width="1.5" />)}
+        <path class="v-draw" pathLength="100" d="M44 148C84 144 96 126 126 122s44 4 72-24 44-40 72-46" stroke="var(--color-accent)" stroke-width="4" />
+        {[[126, 122], [198, 98], [270, 52]].map(([x, y], i) => (
+          <circle class="v-pop" style={`--i: ${i + 1}`} cx={x} cy={y} r="6" fill="white" stroke="var(--color-accent)" stroke-width="3" />
+        ))}
+        <g class="v-pop" style="--i: 1">
+          <rect x="58" y="78" width="74" height="26" rx="13" fill="white" stroke="var(--color-gray-300)" />
+          <text x="95" y="95" class="v-small">現場の声</text>
+        </g>
+        <g class="v-pop" style="--i: 2">
+          <rect x="148" y="40" width="84" height="26" rx="13" fill="var(--color-accent)" />
+          <text x="190" y="57" class="v-small v-invert">事業の数字</text>
+        </g>
+      </Fragment>
+    )}
+
+    {kind === 'build' && (
+      <Fragment>
+        <rect x="34" y="30" width="206" height="140" rx="10" fill="white" stroke="var(--color-accent)" stroke-width="2" />
+        <path d="M34 52H240" stroke="var(--color-accent)" stroke-width="2" />
+        {[46, 56, 66].map((x) => <circle cx={x} cy="41" r="2.5" fill="var(--color-gray-300)" />)}
+        <rect class="v-pop" style="--i: 0" x="46" y="64" width="40" height="94" rx="5" fill="var(--color-gray-100)" />
+        <rect class="v-pop" style="--i: 1" x="96" y="64" width="92" height="36" rx="5" fill="var(--color-accent)" />
+        <rect class="v-pop" style="--i: 2" x="96" y="110" width="41" height="48" rx="5" fill="var(--color-gray-200)" />
+        <rect class="v-pop" style="--i: 3" x="147" y="110" width="41" height="48" rx="5" fill="var(--color-gray-200)" />
+        <rect x="204" y="66" width="72" height="118" rx="13" fill="white" stroke="var(--color-accent)" stroke-width="2" />
+        <path d="M232 75H248" stroke="var(--color-gray-300)" stroke-width="3" />
+        <rect class="v-pop" style="--i: 4" x="214" y="86" width="52" height="30" rx="5" fill="var(--color-gray-200)" />
+        <path class="v-pop" style="--i: 5" d="M216 128H264M216 139H248" stroke="var(--color-gray-300)" stroke-width="4" />
+        <rect class="v-pop" style="--i: 6" x="214" y="154" width="52" height="18" rx="9" fill="var(--color-accent)" />
+      </Fragment>
+    )}
+
+    {kind === 'connect' && (
+      <Fragment>
+        {inputs.map((label, i) => {
+          const y = 44 + i * 56;
+          const d = `M90 ${y}C124 ${y} 122 100 146 100`;
+          return (
+            <Fragment>
+              <path d={d} stroke="var(--color-gray-200)" stroke-width="2" />
+              <path class="v-beam" style={`--i: ${i}`} pathLength="100" d={d} stroke="var(--color-accent)" stroke-width="2.5" />
+              <rect x="22" y={y - 17} width="68" height="34" rx="9" fill="white" stroke="var(--color-gray-300)" stroke-width="1.5" />
+              <text x="56" y={y + 4} class="v-small">{label}</text>
+            </Fragment>
+          );
+        })}
+        <path d="M190 100H216" stroke="var(--color-gray-200)" stroke-width="2" />
+        <path class="v-beam" style="--i: 3" pathLength="100" d="M190 100H216" stroke="var(--color-accent)" stroke-width="2.5" />
+        <rect x="146" y="78" width="44" height="44" rx="12" fill="var(--color-accent)" />
+        <image href="/logo.svg" x="150" y="82" width="36" height="36" style="filter: invert(1)" />
+        <rect x="216" y="52" width="84" height="96" rx="10" fill="white" stroke="var(--color-accent)" stroke-width="2" />
+        <text x="258" y="73" class="v-small">自動で集計</text>
+        {[22, 34, 28, 46].map((h, i) => (
+          <rect class="v-bar" style={`--i: ${i}`} x={229 + i * 16} y={136 - h} width="10" height={h} rx="2" fill="var(--color-accent)" />
+        ))}
+      </Fragment>
+    )}
+
+    {kind === 'verify' && (
+      <Fragment>
+        {options.map((o, i) => {
+          const y = 28 + i * 50;
+          const chosen = i === 1;
+          return (
+            <g>
+              <rect x="40" y={y} width="240" height="40" rx="10" fill="white" stroke={chosen ? 'var(--color-accent)' : 'var(--color-gray-200)'} stroke-width={chosen ? 2 : 1.5} />
+              <text x="66" y={y + 24} class="v-small">{o.name}</text>
+              <path d={`M96 ${y + 20}H226`} stroke="var(--color-gray-100)" stroke-width="8" />
+              <path class="v-draw" pathLength="100" d={`M96 ${y + 20}H${96 + o.w * 2}`} stroke={chosen ? 'var(--color-accent)' : 'var(--color-gray-300)'} stroke-width="8" />
+              {chosen && (
+                <g class="v-pop" style="--i: 5">
+                  <circle cx="255" cy={y + 20} r="11" fill="var(--color-accent)" />
+                  <path d={`M250 ${y + 20}l4 4 7-8`} stroke="white" stroke-width="2.5" />
+                </g>
+              )}
+            </g>
+          );
+        })}
+      </Fragment>
+    )}
+  </svg>
+</div>
