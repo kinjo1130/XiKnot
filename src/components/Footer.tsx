@@ -28,6 +28,7 @@ export default function Footer({ contactHref }: Props) {
           {/* Brand section */}
           <div className="lg:col-span-2">
             <a href="/" className="flex items-center gap-3 mb-6">
+              <img src="/logo.svg" alt="" width="40" height="40" className="h-10 w-10" />
               <span className="text-xl font-bold text-gray-900">
                 {COMPANY.name}
               </span>

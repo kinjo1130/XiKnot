@@ -18,8 +18,9 @@ export default function Header({ contactHref }: Props) {
     <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          {/* 社名 */}
+          {/* ロゴと社名 */}
           <a href="/" className="flex items-center gap-3">
+            <img src="/logo.svg" alt="" width="40" height="40" className="h-10 w-10" />
             <span className="text-xl font-bold text-gray-900">
               株式会社xiknot
             </span>
