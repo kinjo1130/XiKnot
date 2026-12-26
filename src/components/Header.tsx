@@ -7,21 +7,20 @@ const navLinks = [
   { href: '/about', label: '会社概要' },
 ];
 
-export default function Header() {
+interface Props {
+  contactHref: string;
+}
+
+export default function Header({ contactHref }: Props) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white border-b border-gray-200">
       <div className="max-w-7xl mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
-          {/* Logo */}
+          {/* 社名 */}
           <a href="/" className="flex items-center gap-3">
-            <img
-              src="/logo.svg"
-              alt="xiknot"
-              className="h-10 w-auto"
-            />
-            <span className="text-xl font-bold text-gray-900 hidden sm:block">
+            <span className="text-xl font-bold text-gray-900">
               株式会社xiknot
             </span>
           </a>
@@ -41,7 +40,7 @@ export default function Header() {
               ))}
               <li className="ml-2">
                 <a
-                  href="/contact"
+                  href={contactHref}
                   className="btn-primary text-sm py-2 px-5 inline-block"
                 >
                   <span>お問い合わせ</span>
@@ -100,7 +99,7 @@ export default function Header() {
               ))}
               <li className="mt-2">
                 <a
-                  href="/contact"
+                  href={contactHref}
                   onClick={() => setIsMenuOpen(false)}
                   className="btn-primary block text-center"
                 >

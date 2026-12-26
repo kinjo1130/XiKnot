@@ -1,0 +1,134 @@
+---
+/** お問い合わせフォーム。トップページと /contact で共用する。id を使うので 1 ページに 1 つだけ置く */
+import { TURNSTILE_SITE_KEY } from '../data/contact';
+
+const FIELD =
+  'w-full px-5 py-4 bg-gray-200/70 text-gray-900 placeholder:text-gray-600 outline-none focus:ring-2 focus:ring-accent transition-shadow';
+---
+
+<div>
+  <form id="contact-form" method="post" action="/api/contact" class="space-y-4">
+    <div>
+      <label for="name" class="sr-only">お名前（必須）</label>
+      <input type="text" id="name" name="name" maxlength="100" autocomplete="name" required placeholder="お名前" class={FIELD} />
+    </div>
+    <div>
+      <label for="email" class="sr-only">メールアドレス（必須）</label>
+      <input type="email" id="email" name="email" maxlength="254" autocomplete="email" required placeholder="メールアドレス" class={FIELD} />
+    </div>
+    <div>
+      <label for="message" class="sr-only">お問い合わせ内容（必須）</label>
+      <textarea id="message" name="message" maxlength="5000" rows="5" required placeholder="お問い合わせ内容" class={`${FIELD} block resize-y`}></textarea>
+    </div>
+
+    <div class="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-theme="light"></div>
+
+    <p id="contact-error" role="alert" class="hidden text-sm text-red-700"></p>
+
+    <button type="submit" id="contact-submit" class="btn-primary"><span>送信する</span></button>
+
+    <p class="text-sm text-gray-600">
+      お預かりした情報の扱いは<a href="/privacy" target="_blank" rel="noopener" class="underline hover:text-accent">プライバシーポリシー</a>をご確認ください。
+    </p>
+  </form>
+
+  <div id="contact-success" role="status" tabindex="-1" class="hidden py-16 text-center outline-none">
+    <h2 class="text-2xl font-bold text-gray-900 mb-4">送信が完了しました</h2>
+    <p class="text-gray-600">お問い合わせを受け付けました。通常 2 営業日以内にご返信します。</p>
+  </div>
+</div>
+
+<script>
+  declare global {
+    interface Window {
+      turnstile?: { reset(): void };
+    }
+  }
+
+  const form = document.querySelector<HTMLFormElement>('#contact-form');
+
+  // トップページを見るだけの人には読み込ませないよう、フォームが近づいてから取りに行く
+  if (form) {
+    const loader = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        loader.disconnect();
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+        s.async = true;
+        document.head.append(s);
+      },
+      { rootMargin: '800px 0px' },
+    );
+    loader.observe(form);
+  }
+
+  const button = document.querySelector<HTMLButtonElement>('#contact-submit');
+  const errorBox = document.querySelector<HTMLElement>('#contact-error');
+  const success = document.querySelector<HTMLElement>('#contact-success');
+
+  const ERROR_MESSAGES: Record<string, string> = {
+    invalid_input: '入力内容に誤りがあります。内容をご確認のうえ、もう一度お試しください。',
+    turnstile_failed: '確認に失敗しました。もう一度お試しください。',
+    payload_too_large: '送信内容が大きすぎます。内容を短くしてお試しください。',
+    send_failed: '送信に失敗しました。時間をおいて再度お試しいただくか、メールにてご連絡ください。',
+  };
+  const FIELD_LABELS: Record<string, string> = {
+    name: 'お名前',
+    email: 'メールアドレス',
+    message: 'お問い合わせ内容',
+  };
+  const TURNSTILE_PENDING =
+    '送信前の確認が終わっていません。数秒待ってから、もう一度「送信する」を押してください。続く場合は、ページ内のメールアドレスへご連絡ください。';
+  const NETWORK_ERROR = '通信に失敗しました。ネットワーク環境をご確認のうえ、もう一度お試しください。';
+
+  function showError(message: string) {
+    if (!errorBox) return;
+    errorBox.textContent = message;
+    errorBox.classList.remove('hidden');
+  }
+
+  function errorMessage(data: unknown): string {
+    if (typeof data !== 'object' || data === null || !('error' in data)) return ERROR_MESSAGES.send_failed;
+    if (data.error === 'invalid_input' && 'fields' in data && Array.isArray(data.fields)) {
+      const labels = data.fields.map((f) => FIELD_LABELS[String(f)]).filter(Boolean);
+      if (labels.length > 0) return `${labels.join('・')}の入力内容をご確認ください。`;
+    }
+    return ERROR_MESSAGES[String(data.error)] ?? ERROR_MESSAGES.send_failed;
+  }
+
+  function resetTurnstile() {
+    window.turnstile?.reset();
+  }
+
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!button) return;
+    errorBox?.classList.add('hidden');
+    const body = new FormData(form);
+    if (!body.get('cf-turnstile-response')) {
+      showError(TURNSTILE_PENDING);
+      return;
+    }
+    const label = button.querySelector('span');
+    const originalLabel = label?.textContent ?? '';
+    button.disabled = true;
+    if (label) label.textContent = '送信中...';
+
+    try {
+      const res = await fetch('/api/contact', { method: 'POST', body });
+      if (res.ok) {
+        form.classList.add('hidden');
+        success?.classList.remove('hidden');
+        success?.focus();
+        return;
+      }
+      showError(errorMessage(await res.json().catch(() => null)));
+    } catch {
+      showError(NETWORK_ERROR);
+    }
+    resetTurnstile();
+    button.disabled = false;
+    if (label) label.textContent = originalLabel;
+  });
+</script>

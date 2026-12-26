@@ -1,23 +1,25 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Visual from '../components/Visual.astro';
+import ContactForm from '../components/ContactForm.astro';
 import { SERVICES, PROCESS_STEPS } from '../data/services';
+import { WORKS } from '../data/works';
 
 const STRENGTHS = [
   {
     visual: 'loop',
-    title: '自社プロダクトで鍛えた実装力',
-    body: '研究支援プラットフォーム PsyNaut を、企画・設計・開発・運用まで自分たちで回しています。お客様のプロダクトにも、同じ基準の設計とテストで向き合います。',
+    title: '目に見えるものを、たたき台に',
+    body: 'どう進めればいいかわからないときは、こちらからモックを提案します。実際の画面を見ながら話すと、「次はこうしたい」が出てきます。',
+  },
+  {
+    visual: 'verify',
+    title: '選択肢を並べて、納得して決める',
+    body: '費用対効果を考えて、進め方を複数ご用意します。それぞれの良い点と注意点を説明するので、比べたうえで選んでいただけます。',
   },
   {
     visual: 'relay',
-    title: 'ざっくりから、最後まで',
-    body: 'まだ言葉になっていない相談から、動くモック、見積もり、PoC、本開発、保守運用まで。フェーズごとに担当が変わらないので、背景を何度も説明し直す必要がありません。',
-  },
-  {
-    visual: 'growth',
-    title: 'ビジネスと直結する開発',
-    body: '「何を作るか」の前に「何を良くしたいか」を共有します。事業の数字や現場の声と密に連携し、作る順番も一緒に決めます。',
+    title: '担当は、最後まで変わりません',
+    body: '最初にお話を聞いた担当が、開発も公開後の運用も受け持ちます。背景を何度も説明し直す必要はありません。',
   },
 ] as const;
 ---
@@ -34,11 +36,11 @@ const STRENGTHS = [
         </h1>
 
         <p class="reveal mt-8 text-lg md:text-xl text-gray-600 leading-relaxed max-w-xl" style="--d: 160ms">
-          自社プロダクトを作り、運用し続けているチームが、あなたの事業のソフトウェアをつくります。ご相談も、見積もり前の動くモックも無料です。
+          何から始めればいいかわからない段階で大丈夫です。中小企業の現場も、大学や研究機関も、まず無料の動くモックをお見せして、一緒に進め方を決めます。
         </p>
 
         <div class="reveal mt-10 flex flex-col sm:flex-row gap-4" style="--d: 240ms">
-          <a href="/contact" class="btn-primary btn-arrow text-base px-8 py-4 inline-flex items-center justify-center gap-2">
+          <a href="#contact" class="btn-primary btn-arrow text-base px-8 py-4 inline-flex items-center justify-center gap-2">
             <span>無料で相談する</span>
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
           </a>
@@ -92,10 +94,10 @@ const STRENGTHS = [
       <div class="max-w-3xl mb-16 reveal">
         <span class="text-accent text-sm font-medium tracking-wider uppercase">Why xiknot</span>
         <h2 class="section-heading font-bold mt-4 text-gray-900 leading-tight">
-          作って、使っているチーム。
+          進め方から、一緒に決めます。
         </h2>
         <p class="text-gray-600 mt-6 text-lg leading-relaxed">
-          自分たちのプロダクトで、作ったあとに起きることを毎日経験しています。だから、リリースの先まで考えた提案ができます。
+          「システムで何とかしたいけれど、どう進めればいいかわからない」。そんな担当者の方と、形にしながら話を前に進めてきました。
         </p>
       </div>
 
@@ -116,9 +118,9 @@ const STRENGTHS = [
     <div class="max-w-7xl mx-auto px-6">
       <div class="max-w-3xl mb-16 reveal">
         <span class="text-accent text-sm font-medium tracking-wider uppercase">Process</span>
-        <h2 class="section-heading font-bold mt-4 text-gray-900 leading-tight">相談から運用まで、一緒に。</h2>
+        <h2 class="section-heading font-bold mt-4 text-gray-900 leading-tight">どこからでも、始められます。</h2>
         <p class="text-gray-600 mt-6 text-lg leading-relaxed">
-          どのフェーズからでも始められます。モックだけ、PoCだけ、保守の引き継ぎだけのご相談も歓迎です。
+          モックだけ、PoCだけ、保守の引き継ぎだけのご相談も歓迎です。
         </p>
       </div>
 
@@ -168,6 +170,32 @@ const STRENGTHS = [
     </div>
   </section>
 
+  <!-- Works -->
+  <section id="works" class="py-24 md:py-32 bg-gray-100">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="max-w-3xl mb-16 reveal">
+        <span class="text-accent text-sm font-medium tracking-wider uppercase">Works</span>
+        <h2 class="section-heading font-bold mt-4 text-gray-900 leading-tight">これまでの仕事</h2>
+        <p class="text-gray-600 mt-6 text-lg leading-relaxed">
+          代表の金城が、フリーランスなどの立場で携わってきた仕事の一部です。これまでに10社以上のプロダクト開発に参加してきました。
+        </p>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        {WORKS.map((work, i) => (
+          <div class="reveal p-6 rounded-2xl bg-white border border-gray-200" style={`--d: ${i * 100}ms`}>
+            <p class="text-sm text-accent font-medium">{work.field}</p>
+            <h3 class="text-xl font-bold text-gray-900 mt-2 mb-3">{work.title}</h3>
+            <p class="text-gray-600 leading-relaxed mb-5">{work.description}</p>
+            <p class="text-xs text-gray-900 border-t border-gray-200 pt-4">
+              <span class="text-gray-600">担当：</span>{work.role}
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
   <!-- Product -->
   <section class="py-24 md:py-32 bg-bg-offwhite">
     <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
@@ -175,10 +203,10 @@ const STRENGTHS = [
         <span class="text-accent text-sm font-medium tracking-wider uppercase">Our Product</span>
         <h2 class="section-heading font-bold mt-4 text-gray-900 leading-tight">PsyNaut / サイノート</h2>
         <p class="text-gray-600 mt-6 text-lg leading-relaxed">
-          心理学研究者のための、実験・アンケートの設計から回答の収集、分析までをつなぐ研究支援プラットフォーム。研究者を「航海者」に見立て、研究の航海を支えます。
+          心理実験や学術調査のための研究支援プラットフォームです。フォームの作成から、参加者の募集と日程調整、回答の収集、分析用のデータ整形までを、ひとつにまとめました。
         </p>
         <p class="text-gray-600 mt-4 leading-relaxed">
-          受託開発で使う設計・テスト・運用の型は、このプロダクトで毎日磨いています。
+          質問順のランダム化や逆転項目の計算など、汎用のフォームでは手作業になりがちな部分を引き受けます。いまは研究者の方に試していただきながら、改良を続けています。
         </p>
         <a href="https://psynaut.app" target="_blank" rel="noopener" class="btn-arrow mt-8 inline-flex items-center gap-2 font-semibold text-gray-900 border-b-2 border-gray-900 pb-1">
           <span>PsyNaut を見る</span>
@@ -204,19 +232,15 @@ const STRENGTHS = [
 
   <!-- Story -->
   <section class="py-24 md:py-32 bg-white">
-    <div class="max-w-7xl mx-auto px-6 grid lg:grid-cols-2 gap-12 items-center">
-      <div class="reveal order-2 lg:order-1 aspect-[4/3] rounded-3xl bg-white border border-gray-200 shadow-sm flex flex-col items-center justify-center gap-6">
-        <img src="/logo.svg" alt="xiknot のロゴ" class="w-40 h-40 md:w-56 md:h-56" />
-        <p class="text-2xl md:text-3xl font-bold tracking-tight text-gray-900">株式会社xiknot</p>
-      </div>
-      <div class="reveal order-1 lg:order-2">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="reveal">
         <span class="text-accent text-sm font-medium tracking-wider uppercase">Our Story</span>
-        <h2 class="section-heading section-heading-half font-bold mt-4 text-gray-900 leading-tight">培った力を、お客様の成長へ。</h2>
+        <h2 class="section-heading section-heading-half font-bold mt-4 text-gray-900 leading-tight">ITで、分野と分野を結ぶ。</h2>
         <p class="text-gray-600 mt-6 text-lg leading-relaxed">
-          代表はフリーランスとして、さまざまな事業の受託開発に携わってきました。業種も規模も違う現場で、課題の見つけ方から、作り方、使われ続けるための運用までを積み重ねてきました。
+          xiknot の knot は「結び目」。ITは、いろいろな分野の架け橋になれる。そう考えて、この名前をつけました。
         </p>
         <p class="text-gray-600 mt-4 text-lg leading-relaxed">
-          そこで培ったノウハウを、より多くのお客様に還元したい。作って終わりではなく、その先の事業の成長まで関わっていきたい。そんな想いで xiknot を立ち上げました。
+          代表はフリーランスとして受託開発に携わり、進め方に悩む担当者の方と、モックを囲んで話し合いながら開発してきました。その経験を、中小企業の現場や、大学・研究機関との取り組みに生かしていきます。
         </p>
         <a href="/about" class="btn-arrow mt-8 inline-flex items-center gap-2 font-semibold text-gray-900 border-b-2 border-gray-900 pb-1">
           <span>私たちについて</span>
@@ -226,20 +250,14 @@ const STRENGTHS = [
     </div>
   </section>
 
-  <!-- CTA -->
-  <section class="py-24 md:py-32 bg-gray-100">
-    <div class="max-w-4xl mx-auto px-6 text-center reveal">
-      <h2 class="section-heading font-bold text-gray-900 mb-6 leading-tight">
-        「ざっくり」で、大丈夫です。
-      </h2>
-      <p class="text-lg md:text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
-        ご相談も、動くモックも無料です。要件や予算は未定で構いません。<br class="hidden md:inline" />
-        話しながら、作るべきものを一緒に見つけましょう。
-      </p>
-      <a href="/contact" class="btn-arrow inline-flex items-center gap-2 bg-accent text-white text-lg px-10 py-4 rounded-full font-semibold hover:bg-accent-deep transition-colors">
-        <span>無料で相談する</span>
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M13 6l6 6-6 6" /></svg>
-      </a>
+  <!-- Contact -->
+  <section id="contact" class="py-24 md:py-32 bg-gray-100">
+    <div class="max-w-3xl mx-auto px-6">
+      <div class="reveal text-center mb-12">
+        <h2 class="section-heading font-bold text-gray-900 leading-tight">まずは、困りごとから。</h2>
+        <p class="text-gray-600 mt-4 text-lg leading-relaxed">要件も予算も、決まっていなくて構いません。</p>
+      </div>
+      <ContactForm />
     </div>
   </section>
 </Layout>

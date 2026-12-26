@@ -354,14 +354,6 @@ a {
   mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 70%, transparent);
 }
 
-.contact-grid {
-  background-image:
-    linear-gradient(to right, rgb(0 0 0 / 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(0 0 0 / 0.05) 1px, transparent 1px);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse at top right, #000, transparent 65%);
-}
-
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .v-draw,
