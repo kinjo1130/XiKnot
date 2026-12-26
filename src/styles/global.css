@@ -1,10 +1,14 @@
 @import "tailwindcss";
-@import url('https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap');
 
 @theme {
-  --color-gray-900: #020202;
-  --color-gray-800: #1a1a1a;
-  --color-gray-700: #333333;
+  /* 差し色は青の 1 色。deep は同じ青を暗くした広い面用 */
+  --color-accent: #2b6490;
+  --color-accent-deep: #17364f;
+
+  /* 真っ黒だと白地との差が強すぎるので、少し青みのある濃い灰色にする */
+  --color-gray-900: #232c36;
+  --color-gray-800: #313b46;
+  --color-gray-700: #434d58;
   --color-gray-600: #4a4a4a;
   --color-gray-500: #6b6b6b;
   --color-gray-400: #8c8c8c;
@@ -62,7 +66,7 @@ body {
 
 /* Button styles */
 .btn-primary {
-  background: var(--color-gray-900);
+  background: var(--color-accent);
   color: white;
   padding: 0.875rem 2rem;
   border-radius: 9999px;
@@ -71,7 +75,7 @@ body {
 }
 
 .btn-primary:hover {
-  background: var(--color-gray-700);
+  background: var(--color-accent-deep);
   transform: translateY(-1px);
 }
 
@@ -224,7 +228,7 @@ a {
 }
 
 .step .step-check {
-  color: var(--color-gray-900);
+  color: var(--color-accent);
   opacity: 0;
   transform: scale(0.6);
   transition: all 0.3s ease;
@@ -239,55 +243,20 @@ a {
 }
 
 .step[data-state='active'] .step-dot {
-  background: var(--color-gray-900);
-  border-color: var(--color-gray-900);
+  background: var(--color-accent);
+  border-color: var(--color-accent);
   color: white;
   box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.08);
 }
 
 .step[data-state='done'] .step-dot {
-  border-color: var(--color-gray-900);
-  color: var(--color-gray-900);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
 .step[data-state='done'] .step-check {
   opacity: 1;
   transform: none;
-}
-
-/* Clients marquee */
-.marquee {
-  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
-}
-
-.marquee-track {
-  animation: marquee 30s linear infinite;
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-/* Cursor spotlight on cards */
-.spotlight {
-  position: relative;
-  overflow: hidden;
-}
-
-.spotlight::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(240px circle at var(--x, 50%) var(--y, 50%), rgba(0, 0, 0, 0.05), transparent 70%);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-
-.spotlight:hover::before {
-  opacity: 1;
 }
 
 /* Product mock */
@@ -301,35 +270,82 @@ a {
   }
 }
 
-.bar {
-  height: var(--h);
-  transition: height 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-  transition-delay: var(--d, 0ms);
+/* Card illustrations (Visual.astro)。見えてから一度だけ組み上がり、流れを示す線だけ動き続ける */
+.visual .v-label,
+.visual .v-small {
+  fill: var(--color-gray-900);
+  text-anchor: middle;
+  font-weight: 700;
+  font-size: 15px;
 }
 
-.js .bar {
-  height: 0;
+.visual .v-small {
+  font-weight: 600;
+  font-size: 11px;
 }
 
-.js .is-visible .bar {
-  height: var(--h);
+.visual .v-invert {
+  fill: white;
 }
 
-.m3d-plane {
-  transform: rotateX(55deg) rotateZ(-45deg);
-  transform-style: preserve-3d;
+.v-loop {
+  stroke-dasharray: 18 82;
+  animation: v-flow 5s linear infinite;
 }
 
-.m3d-col {
-  animation: m3d-drift var(--dur, 20s) ease-in-out infinite;
+.v-beam {
+  stroke-dasharray: 30 170;
+  stroke-dashoffset: 36;
+  animation: v-beam 3s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.35s);
 }
 
-@keyframes m3d-drift {
-  from {
-    transform: translateY(-160px);
-  }
+.v-relay {
+  animation: v-relay 8s ease-in-out infinite alternate;
+}
+
+.v-draw {
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 1.4s 0.3s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.v-pop,
+.v-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(0.3s + var(--i) * 0.14s);
+}
+
+.js .reveal:not(.is-visible) .v-draw {
+  stroke-dashoffset: 100;
+}
+
+.js .reveal:not(.is-visible) .v-pop {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.js .reveal:not(.is-visible) .v-bar {
+  transform: scaleY(0);
+}
+
+@keyframes v-flow {
   to {
-    transform: translateY(160px);
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes v-beam {
+  60%,
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+
+@keyframes v-relay {
+  to {
+    transform: translateX(248px);
   }
 }
 
@@ -348,21 +364,39 @@ a {
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
-  .bar {
+  .v-draw,
+  .v-pop,
+  .v-bar {
     transition: none;
   }
   .js .reveal {
     opacity: 1;
     transform: none;
   }
-  .js .bar {
-    height: var(--h);
-  }
   .ping,
-  .m3d-col,
-  .marquee-track,
-  .float {
+  .float,
+  .v-loop,
+  .v-beam,
+  .v-relay {
     animation: none;
+  }
+}
+
+/* 見出しは 14 文字以内にして、320px 幅の端末でも 1 行に収める */
+.section-heading {
+  font-size: clamp(1.1rem, 6vw, 3rem);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+/* 2 列のセクションで片側に置く見出し */
+.section-heading-half {
+  font-size: clamp(1.1rem, 6vw, 2.25rem);
+}
+
+@media (min-width: 1024px) {
+  .section-heading-half {
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
   }
 }
 

@@ -9,8 +9,7 @@ export const SERVICES = [
       'バックエンド・API設計',
       '保守・運用・機能追加',
     ],
-    iconBgClass: 'bg-gray-900',
-    iconPath: 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4',
+    visual: 'build',
   },
   {
     title: '業務効率化・DX支援',
@@ -22,9 +21,7 @@ export const SERVICES = [
       '既存システム・SaaSとの連携',
       'データの集約・可視化',
     ],
-    iconBgClass: 'bg-gray-700',
-    iconPath:
-      'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+    visual: 'connect',
   },
   {
     title: '技術支援・PoC',
@@ -34,32 +31,35 @@ export const SERVICES = [
       '技術選定・アーキテクチャ設計',
       'PoC・プロトタイプ開発',
       'コードレビュー・技術負債の解消',
-      '開発チームの立ち上げ支援',
     ],
-    iconBgClass: 'bg-gray-800',
-    iconPath:
-      'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z',
+    visual: 'verify',
   },
 ] as const;
 
 export const PROCESS_STEPS = [
   {
-    label: 'ご相談',
+    label: 'ご相談（無料）',
     title: 'ざっくりした話から',
     description: '要件が固まっていなくて大丈夫です。困っていること、やりたいことを聞かせてください。',
     deliverable: '課題の整理メモ',
   },
   {
+    label: '動くモック（無料）',
+    title: '触れる見本で、イメージを揃える',
+    description: '見積もりの前に、実際に触れる画面の見本を無料でご用意します。言葉だけでは伝わりにくい部分を、先に確かめられます。',
+    deliverable: '画面を操作できるモック',
+  },
+  {
     label: '概算・見積もり',
     title: '費用と進め方を見える化',
-    description: '目的と予算から、作る範囲と進め方を複数案で提案します。',
+    description: 'モックで揃えたイメージと予算をもとに、作る範囲と進め方を複数案で提案します。',
     deliverable: '概算見積もり・進め方の提案',
   },
   {
     label: 'PoC',
-    title: '小さく作って確かめる',
-    description: '一番不確かなところから動くもので検証し、本開発に進むかを一緒に判断します。',
-    deliverable: '動くプロトタイプ',
+    title: '難しいところを先に試す',
+    description: '技術的に不確かなところを小さく作って検証し、本開発に進むかを一緒に判断します。',
+    deliverable: '検証結果とプロトタイプ',
   },
   {
     label: 'プロダクト開発',

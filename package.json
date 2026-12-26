@@ -6,7 +6,11 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "deploy": "astro build && wrangler deploy",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p worker/tsconfig.json",
+    "cf-typegen": "wrangler types"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.3.13",
@@ -18,5 +22,11 @@
     "react": "^19.2.3",
     "react-dom": "^19.2.3",
     "tailwindcss": "^4.1.18"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261008.1",
+    "typescript": "^5.9.3",
+    "vitest": "^5.0.3",
+    "wrangler": "^4.148.0"
   }
 }
