@@ -25,9 +25,7 @@ export default function Footer() {
           {/* Brand section */}
           <div className="lg:col-span-2">
             <a href="/" className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-gray-900 font-bold text-lg">
-                X
-              </div>
+              <img src="/logo.svg" alt="" className="h-10 w-10 invert" />
               <span className="text-xl font-bold text-white">
                 {COMPANY.name}
               </span>

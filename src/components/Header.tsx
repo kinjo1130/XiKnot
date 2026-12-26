@@ -2,9 +2,10 @@ import { useState } from 'react';
 
 const navLinks = [
   { href: '/', label: 'ホーム' },
+  { href: '/#services', label: 'サービス' },
+  { href: '/#process', label: '進め方' },
   { href: '/about', label: '会社概要' },
   { href: '/news', label: 'ニュース' },
-  { href: '/contact', label: 'お問い合わせ' },
 ];
 
 export default function Header() {
@@ -18,22 +19,22 @@ export default function Header() {
           <a href="/" className="flex items-center gap-3 group">
             <img
               src="/logo.svg"
-              alt="XiKnot"
+              alt="xiknot"
               className="h-10 w-auto group-hover:scale-105 transition-transform"
             />
             <span className="text-xl font-bold text-gray-900 hidden sm:block">
-              株式会社XiKnot
+              株式会社xiknot
             </span>
           </a>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:block">
+          <nav className="hidden lg:block">
             <ul className="flex items-center gap-1">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
-                    className="px-4 py-2 rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all duration-200 text-sm font-medium"
+                    className="px-4 py-2 rounded-full text-gray-600 hover:text-gray-900 hover:bg-gray-100 transition-all duration-200 text-sm font-medium whitespace-nowrap"
                   >
                     {link.label}
                   </a>
@@ -51,7 +52,7 @@ export default function Header() {
           </nav>
 
           {/* Mobile Menu Button */}
-          <div className="flex items-center gap-2 md:hidden">
+          <div className="flex items-center gap-2 lg:hidden">
             <button
               className="p-2 text-gray-600 hover:text-gray-900 transition-colors"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
@@ -85,18 +86,28 @@ export default function Header() {
 
         {/* Mobile Navigation */}
         {isMenuOpen && (
-          <nav className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
+          <nav className="lg:hidden mt-4 pb-4 border-t border-gray-200 pt-4 max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain">
             <ul className="flex flex-col gap-2">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <a
                     href={link.href}
+                    onClick={() => setIsMenuOpen(false)}
                     className="block px-4 py-3 rounded-xl text-gray-700 hover:text-gray-900 hover:bg-gray-100 transition-all duration-200"
                   >
                     {link.label}
                   </a>
                 </li>
               ))}
+              <li className="mt-2">
+                <a
+                  href="/contact"
+                  onClick={() => setIsMenuOpen(false)}
+                  className="btn-primary block text-center"
+                >
+                  お問い合わせ
+                </a>
+              </li>
             </ul>
           </nav>
         )}
