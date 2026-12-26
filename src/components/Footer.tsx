@@ -7,12 +7,17 @@ const footerLinks = {
     { href: '/about', label: '会社概要' },
   ],
   support: [
-    { href: '/contact', label: 'お問い合わせ' },
     { href: '/privacy', label: 'プライバシーポリシー' },
   ],
 };
 
-export default function Footer() {
+interface Props {
+  contactHref: string;
+}
+
+export default function Footer({ contactHref }: Props) {
+  const supportLinks = [{ href: contactHref, label: 'お問い合わせ' }, ...footerLinks.support];
+
   return (
     <footer className="relative bg-white text-gray-900">
       {/* Top border */}
@@ -23,7 +28,6 @@ export default function Footer() {
           {/* Brand section */}
           <div className="lg:col-span-2">
             <a href="/" className="flex items-center gap-3 mb-6">
-              <img src="/logo.svg" alt="" className="h-10 w-10" />
               <span className="text-xl font-bold text-gray-900">
                 {COMPANY.name}
               </span>
@@ -87,7 +91,7 @@ export default function Footer() {
           <div>
             <h3 className="text-gray-900 font-semibold mb-4">サポート</h3>
             <ul className="space-y-3">
-              {footerLinks.support.map((link) => (
+              {supportLinks.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}

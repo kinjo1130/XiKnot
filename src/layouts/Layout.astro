@@ -9,6 +9,8 @@ interface Props {
 }
 
 const { title, description = '株式会社xiknotの公式ウェブサイトです。' } = Astro.props;
+// トップページにはフォームがあるので、移動せずその場所へスクロールさせる
+const contactHref = Astro.url.pathname === '/' ? '#contact' : '/contact';
 ---
 
 <!doctype html>
@@ -26,10 +28,10 @@ const { title, description = '株式会社xiknotの公式ウェブサイトで�
     <title>{title} | 株式会社xiknot</title>
   </head>
   <body class="min-h-screen flex flex-col bg-bg-main text-gray-900">
-    <Header client:load />
+    <Header client:load contactHref={contactHref} />
     <main class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer contactHref={contactHref} />
   </body>
 </html>

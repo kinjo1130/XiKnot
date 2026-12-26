@@ -17,20 +17,9 @@ const RESEND_URL = 'https://api.resend.com/emails';
 // 外部サービスが応答しないとき、送信中のまま待たせ続けないための上限
 const OUTBOUND_TIMEOUT_MS = 10_000;
 
-// contact.astro の select の value と表示名
-export const CATEGORIES: Record<string, string> = {
-  service: 'サービスについて',
-  estimate: 'お見積もり依頼',
-  partnership: '協業のご相談',
-  other: 'その他',
-};
-
 interface ContactInput {
-  company: string;
   name: string;
   email: string;
-  phone: string;
-  category: string;
   message: string;
 }
 
@@ -53,19 +42,13 @@ export function validateContact(
   form: FormData,
 ): { ok: true; value: ContactInput } | { ok: false; fields: string[] } {
   const value: ContactInput = {
-    company: field(form, 'company'),
     name: field(form, 'name'),
     email: field(form, 'email'),
-    phone: field(form, 'phone'),
-    category: field(form, 'subject'),
     message: field(form, 'message'),
   };
   const fields: string[] = [];
   if (!value.name || value.name.length > 100) fields.push('name');
   if (!value.email || value.email.length > 254 || !EMAIL_PATTERN.test(value.email)) fields.push('email');
-  if (value.company.length > 100) fields.push('company');
-  if (value.phone.length > 30) fields.push('phone');
-  if (!Object.hasOwn(CATEGORIES, value.category)) fields.push('subject');
   if (!value.message || value.message.length > 5000) fields.push('message');
   return fields.length > 0 ? { ok: false, fields } : { ok: true, value };
 }
@@ -84,15 +67,11 @@ function formatJst(date: Date): string {
 }
 
 export function buildMail(input: ContactInput, now: Date): { subject: string; text: string } {
-  const categoryLabel = CATEGORIES[input.category] ?? input.category;
-  const who = (input.company || input.name).replace(/[\r\n]+/g, ' ');
-  const subject = `【お問い合わせ】${categoryLabel} - ${who}`;
+  const who = input.name.replace(/[\r\n]+/g, ' ');
+  const subject = `【お問い合わせ】${who}`;
   const text = [
-    `会社名: ${input.company || '(未入力)'}`,
     `お名前: ${input.name}`,
     `メールアドレス: ${input.email}`,
-    `電話番号: ${input.phone || '(未入力)'}`,
-    `お問い合わせ種別: ${categoryLabel}`,
     '',
     'お問い合わせ内容:',
     input.message,

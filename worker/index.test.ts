@@ -33,11 +33,8 @@ function post(fields: Record<string, string>) {
 }
 
 const valid = {
-  company: '株式会社テスト',
   name: '山田 太郎',
   email: 'taro@example.com',
-  phone: '03-1234-5678',
-  subject: 'estimate',
   message: 'お見積もりをお願いします',
   'cf-turnstile-response': 'token',
 };
@@ -127,10 +124,6 @@ describe('入力検証', () => {
     ['不正な email', { ...valid, email: 'not-an-email' }, 'email'],
     ['email が 255 字', { ...valid, email: `${'a'.repeat(250)}@b.cc` }, 'email'],
     ['全角を含む email', { ...valid, email: 'たろう@example.com' }, 'email'],
-    ['company が 101 字', { ...valid, company: 'a'.repeat(101) }, 'company'],
-    ['phone が 31 字', { ...valid, phone: '1'.repeat(31) }, 'phone'],
-    ['不正な category', { ...valid, subject: 'hack' }, 'subject'],
-    ['空の category', { ...valid, subject: '' }, 'subject'],
     ['message 欠落', { ...valid, message: '' }, 'message'],
     ['message が 5001 字', { ...valid, message: 'a'.repeat(5001) }, 'message'],
   ];
@@ -265,17 +258,17 @@ describe('Turnstile と送信', () => {
     expect(mail.from).toBe('XiKnot <form@example.com>');
     expect(mail.to).toEqual(['to@example.com']);
     expect(mail.reply_to).toBe('taro@example.com');
-    expect(mail.subject).toBe('【お問い合わせ】お見積もり依頼 - 株式会社テスト');
+    expect(mail.subject).toBe('【お問い合わせ】山田 太郎');
     expect(mail.text).toContain('お名前: 山田 太郎');
     expect(mail.text).toContain('お問い合わせ内容:\nお見積もりをお願いします');
     expect(mail.text).toContain('送信日時 (JST): 2026/10/11 12:04:05');
   });
 
-  it('会社名が無ければ subject に氏名を使い、改行は除去する', async () => {
+  it('subject の氏名から改行を除去する', async () => {
     const { deps, env, resendCalls } = setup();
-    await handleRequest(post({ ...valid, company: '', name: '山田\r\nBcc: x@evil.com' }), env, deps);
+    await handleRequest(post({ ...valid, name: '山田\r\nBcc: x@evil.com' }), env, deps);
     const mail = JSON.parse(String(resendCalls()[0].init?.body));
     expect(mail.subject).not.toMatch(/[\r\n]/);
-    expect(mail.subject).toBe('【お問い合わせ】お見積もり依頼 - 山田 Bcc: x@evil.com');
+    expect(mail.subject).toBe('【お問い合わせ】山田 Bcc: x@evil.com');
   });
 });
