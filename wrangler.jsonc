@@ -4,6 +4,11 @@
   "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
   "workers_dev": true,
+  // www は worker/index.ts で xiknot.com へ転送する
+  "routes": [
+    { "pattern": "xiknot.com", "custom_domain": true },
+    { "pattern": "www.xiknot.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
